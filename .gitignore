@@ -1,3 +1,45 @@
-.obsidian/workspace*.json
-.obsidian/cache
-.trash/
+# ---- General ----
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+
+# ---- Obsidian (config personal de cada quien) ----
+Vault-Fisiokinesis/.obsidian/workspace*.json
+Vault-Fisiokinesis/.trash/
+
+# ---- Frontend (Flutter / Dart) ----
+Frontend/.dart_tool/
+Frontend/.flutter-plugins
+Frontend/.flutter-plugins-dependencies
+Frontend/build/
+Frontend/.idea/
+Frontend/*.iml
+Frontend/android/local.properties
+Frontend/android/key.properties
+Frontend/android/app/google-services.json
+Frontend/ios/Runner/GoogleService-Info.plist
+
+# ---- Backend: Dart Frog ----
+Backend/.dart_tool/
+Backend/build/
+
+# ---- Backend: Laravel / PHP ----
+Backend/vendor/
+Backend/node_modules/
+Backend/storage/*.key
+Backend/storage/logs/
+Backend/storage/framework/cache/
+Backend/storage/framework/sessions/
+Backend/storage/framework/views/
+Backend/public/storage
+Backend/public/hot
+
+# ---- IDEs ----
+.vscode/
+.idea/
+
+# ---- Claude Code (config local) ----
+.claude/

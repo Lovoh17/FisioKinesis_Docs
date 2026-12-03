@@ -1,0 +1,13 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import 'app.dart';
+import 'core/utils/fecha_utils.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FechaUtils.init();
+  await initializeDateFormatting('es');
+  runApp(const ProviderScope(child: FisioAgendaApp()));
+}
