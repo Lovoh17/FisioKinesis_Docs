@@ -22,7 +22,7 @@ class ReporteController extends Controller
     {
         [$desde, $hasta] = $this->rango($request, $tipo);
 
-        return response()->json($this->reportes->generar($tipo, $desde, $hasta));
+        return response()->json(\App\Services\ReporteService::formateado($this->reportes->generar($tipo, $desde, $hasta)));
     }
 
     /** Enlace firmado (10 min) para descargar el reporte en Excel (CSV) o PDF. */
@@ -80,13 +80,22 @@ class ReporteController extends Controller
                 'email' => $a->email,
                 'accion' => $a->accion,
                 'entidad' => $a->entidad,
+                'entidadNombre' => self::ENTIDADES[$a->entidad] ?? ucfirst(str_replace('_', ' ', $a->entidad)),
                 'entidadId' => $a->entidad_id,
+                // nombre legible del registro en vez de "pacientes #11" (QA F-04 / AF-07)
+                'registro' => $a->entidad_id ? self::describir($a->entidad, (int) $a->entidad_id) : null,
                 'antes' => $a->datos_antes ? json_decode($a->datos_antes, true) : null,
                 'despues' => $a->datos_despues ? json_decode($a->datos_despues, true) : null,
                 'ip' => $a->ip,
             ]),
             'meta' => ['pagina' => $pagina, 'porPagina' => $porPagina, 'total' => $total],
-            'entidades' => DB::table('auditoria')->distinct()->orderBy('entidad')->pluck('entidad'),
+            'entidades' => DB::table('auditoria')->distinct()->orderBy('entidad')->pluck('entidad')
+                ->map(fn ($e) => ['valor' => $e, 'nombre' => self::ENTIDADES[$e] ?? ucfirst(str_replace('_', ' ', $e))])->values(),
+            // para el filtro por usuario (QA D-02)
+            'usuarios' => DB::table('usuarios as u')->join('personas as p', 'p.id', '=', 'u.persona_id')
+                ->whereIn('u.id', DB::table('auditoria')->whereNotNull('usuario_id')->distinct()->pluck('usuario_id'))
+                ->orderBy('p.nombres')->get(['u.id', 'p.nombres', 'p.apellidos'])
+                ->map(fn ($u) => ['id' => $u->id, 'nombre' => trim("{$u->nombres} {$u->apellidos}")])->values(),
         ]);
     }
 
@@ -103,5 +112,39 @@ class ReporteController extends Controller
         $hoy = CarbonImmutable::parse(Tiempo::hoyLocal());
 
         return [$d['desde'] ?? $hoy->startOfMonth()->toDateString(), $d['hasta'] ?? $hoy->toDateString()];
+    }
+
+    private const ENTIDADES = [
+        'citas' => 'Cita', 'pacientes' => 'Paciente', 'usuarios' => 'Usuario', 'pagos' => 'Pago',
+        'ordenes' => 'Orden', 'tarifas_eleccion_fisio' => 'Recargo de fisio', 'fisioterapeutas' => 'Fisioterapeuta',
+        'expedientes' => 'Expediente', 'notas_evolucion' => 'Nota de evolución', 'horarios' => 'Horario',
+    ];
+
+    /** Texto legible del registro auditado: nombre del paciente, código de cita, número de orden… */
+    private static function describir(string $entidad, int $id): ?string
+    {
+        $persona = fn ($personaId) => ($p = DB::table('personas')->where('id', $personaId)->first(['nombres', 'apellidos']))
+            ? trim("{$p->nombres} {$p->apellidos}") : null;
+
+        try {
+            return match ($entidad) {
+                'pacientes', 'expedientes' => ($pa = DB::table('pacientes')->where('id', $id)->first(['persona_id', 'codigo_expediente']))
+                    ? $persona($pa->persona_id)." ({$pa->codigo_expediente})" : null,
+                'usuarios' => ($u = DB::table('usuarios')->where('id', $id)->first(['persona_id', 'email']))
+                    ? ($persona($u->persona_id) ?? $u->email)." · {$u->email}" : null,
+                'fisioterapeutas', 'tarifas_eleccion_fisio' => ($f = DB::table('fisioterapeutas')->where('id', $id)->value('persona_id'))
+                    ? $persona($f) : null,
+                'citas' => ($c = DB::table('citas as c')->join('pacientes as pa', 'pa.id', '=', 'c.paciente_id')
+                    ->where('c.id', $id)->first(['c.codigo_reserva', 'c.inicio', 'pa.persona_id']))
+                    ? "{$c->codigo_reserva} · ".$persona($c->persona_id).' · '.Tiempo::local(Tiempo::utc($c->inicio))->format('d/m/Y H:i') : null,
+                'ordenes' => DB::table('ordenes')->where('id', $id)->value('numero'),
+                'pagos' => ($p = DB::table('pagos as pg')->join('ordenes as o', 'o.id', '=', 'pg.orden_id')
+                    ->where('pg.id', $id)->first(['o.numero', 'pg.monto']))
+                    ? 'Q '.number_format((float) $p->monto, 2)." · {$p->numero}" : null,
+                default => null,
+            };
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

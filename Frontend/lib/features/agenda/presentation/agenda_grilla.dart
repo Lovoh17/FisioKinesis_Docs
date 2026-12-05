@@ -8,6 +8,7 @@ import '../../../core/theme/estado_cita_style.dart';
 import '../../../core/utils/fecha_utils.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../citas/domain/cita.dart';
+import '../../../core/utils/etiquetas.dart';
 import '../domain/calendario_data.dart';
 
 /// P02 · Vista de día como grilla horaria: columnas por fisioterapeuta, filas por hora.
@@ -362,7 +363,10 @@ class _ColumnaFisio extends StatelessWidget {
             color: Color.alphaBlend(estado.color.withValues(alpha: 0.1), Colors.white),
             borderRadius: BorderRadius.circular(8),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: Tooltip(
+              message: '${c.paciente}\n${c.servicio} · ${Etiquetas.modalidad(c.modalidad)}\n${c.fisioterapeuta}',
+              waitDuration: const Duration(milliseconds: 400),
+              child: InkWell(
               onTap: () => context.go('/citas/${c.id}'),
               child: Container(
                 decoration: BoxDecoration(border: Border(left: BorderSide(color: estado.color, width: 3))),
@@ -386,7 +390,14 @@ class _ColumnaFisio extends StatelessWidget {
                         if (c.modalidad != 'CLINICA') const Icon(Icons.home_outlined, size: 12, color: Marca.gris),
                       ],
                     ),
-                    if (alto > 40)
+                    // QA RD-03: en citas cortas (45 min) el servicio va en la misma línea del paciente
+                    if (alto > 40 && alto <= 60)
+                      Text('${c.paciente} · ${c.servicio}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.labelLarge?.copyWith(
+                              fontSize: 12, decoration: cancelada ? TextDecoration.lineThrough : null)),
+                    if (alto > 60)
                       Text(c.paciente,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -397,6 +408,7 @@ class _ColumnaFisio extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

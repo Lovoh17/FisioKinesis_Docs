@@ -21,6 +21,15 @@ _DashboardResumen _$DashboardResumenFromJson(
           ?.map((e) => Cita.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <Cita>[],
+  porCerrar:
+      (json['porCerrar'] as List<dynamic>?)
+          ?.map((e) => Cita.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Cita>[],
+  porCerrarTotal: (json['porCerrarTotal'] as num?)?.toInt() ?? 0,
+  misCitasHoy: (json['misCitasHoy'] as List<dynamic>?)
+      ?.map((e) => Cita.fromJson(e as Map<String, dynamic>))
+      .toList(),
   ingresos: json['ingresos'] == null
       ? null
       : IngresosResumen.fromJson(json['ingresos'] as Map<String, dynamic>),
@@ -43,6 +52,9 @@ Map<String, dynamic> _$DashboardResumenToJson(_DashboardResumen instance) =>
       'ocupacion': instance.ocupacion,
       'noShow30d': instance.noShow30d,
       'proximasCitas': instance.proximasCitas,
+      'porCerrar': instance.porCerrar,
+      'porCerrarTotal': instance.porCerrarTotal,
+      'misCitasHoy': instance.misCitasHoy,
       'ingresos': instance.ingresos,
       'porCobrar': instance.porCobrar,
       'reservasPorCanal30d': instance.reservasPorCanal30d,

@@ -16,7 +16,7 @@ class DashboardService
     public function __construct(private DisponibilidadService $disp) {}
 
     /** @param ?int $fisioId  null = toda la clínica; un id = solo ese fisio */
-    public function resumen(string $fechaLocal, ?int $fisioId, bool $verFinanzas): array
+    public function resumen(string $fechaLocal, ?int $fisioId, bool $verFinanzas, ?int $miFisioId = null): array
     {
         [$ini, $fin] = Tiempo::rangoDia($fechaLocal);
         $citasDia = DB::table('citas')   // todas las del día, cualquier estado
@@ -46,6 +46,21 @@ class DashboardService
                 ->when($fisioId, fn ($q) => $q->where('fisioterapeuta_id', $fisioId))
                 ->orderBy('inicio')->limit(5)->pluck('id')->map(fn ($id) => Presentador::cita($id))->all(),
         ];
+
+        // QA AD-05 / RD-02: citas que ya terminaron y siguen abiertas (últimos 7 días) para que se marquen
+        $abiertas = DB::table('citas')->whereIn('estado', ['PROGRAMADA', 'CONFIRMADA', 'EN_CURSO'])
+            ->where('fin', '<', Tiempo::db(Tiempo::ahora()))->where('inicio', '>=', Tiempo::db(Tiempo::ahora()->subDays(7)))
+            ->when($fisioId, fn ($q) => $q->where('fisioterapeuta_id', $fisioId));
+        $out['porCerrarTotal'] = (clone $abiertas)->count();
+        $out['porCerrar'] = (clone $abiertas)->orderBy('inicio')->limit(8)->pluck('id')->map(fn ($id) => Presentador::cita($id))->all();
+
+        // QA AD-06: un fisio que también es admin/recepción ve el resumen de la clínica y además sus citas del día
+        if ($miFisioId && $miFisioId !== $fisioId) {
+            $out['misCitasHoy'] = DB::table('citas')->where('fisioterapeuta_id', $miFisioId)
+                ->where('inicio', '>=', Tiempo::db($ini))->where('inicio', '<', Tiempo::db($fin))
+                ->whereNotIn('estado', ['EXPIRADA', 'CANCELADA', 'REPROGRAMADA'])
+                ->orderBy('inicio')->pluck('id')->map(fn ($id) => Presentador::cita($id))->all();
+        }
 
         if ($verFinanzas) {
             [$mesIni] = Tiempo::rangoDia(CarbonImmutable::parse($fechaLocal)->startOfMonth()->toDateString());

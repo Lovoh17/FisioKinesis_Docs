@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
+import '../../../core/utils/etiquetas.dart';
 import '../data/usuarios_repository.dart';
 
 /// P13 · Gestión de usuarios y roles (solo ADMIN).
@@ -142,15 +143,36 @@ class UsuariosPage extends ConsumerWidget {
                     child: Text(u.nombre.isNotEmpty ? u.nombre[0] : 'U'),
                   ),
                   title: Text(u.nombre),
-                  subtitle: Text('${u.email} · ${u.roles.join(', ')}'),
-                  trailing: Switch(
-                    value: u.activo,
-                    onChanged: (val) async {
-                      await ref
-                          .read(usuariosRepositoryProvider)
-                          .actualizar(u.id, activo: val);
-                      ref.invalidate(usuariosListaProvider);
-                    },
+                  subtitle: Text('${u.email} · ${Etiquetas.roles(u.roles)}'),
+                  // QA D-01: el interruptor dice qué hace y pide confirmación
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(u.activo ? 'Activo' : 'Inactivo',
+                          style: TextStyle(color: u.activo ? Colors.green.shade700 : Colors.grey.shade600, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 6),
+                      Switch(
+                        value: u.activo,
+                        onChanged: (val) async {
+                          final ok = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: Text(val ? '¿Activar a ${u.nombre}?' : '¿Desactivar a ${u.nombre}?'),
+                              content: Text(val
+                                  ? 'Podrá volver a iniciar sesión.'
+                                  : 'No podrá iniciar sesión y se cerrarán sus sesiones abiertas. Sus datos y su historial se conservan.'),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(val ? 'Activar' : 'Desactivar')),
+                              ],
+                            ),
+                          );
+                          if (ok != true) return;
+                          await ref.read(usuariosRepositoryProvider).actualizar(u.id, activo: val);
+                          ref.invalidate(usuariosListaProvider);
+                        },
+                      ),
+                    ],
                   ),
                 ),
               );

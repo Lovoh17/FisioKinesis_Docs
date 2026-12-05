@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\Fisioterapeuta;
+use App\Services\AuditoriaService;
 use App\Services\HorarioService;
+use App\Support\Parametros;
 use App\Support\Presentador;
 use App\Support\Tiempo;
 use Carbon\CarbonImmutable;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 /** M05 · Fisioterapeutas, horarios con descansos y tarifas de elección (RF-09, RF-10, RF-49, RF-53). */
 class FisioterapeutaController extends Controller
 {
-    public function __construct(private HorarioService $horarios) {}
+    public function __construct(private HorarioService $horarios, private AuditoriaService $auditoria) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -65,12 +67,22 @@ class FisioterapeutaController extends Controller
 
     public function storeTarifa(Request $request, Fisioterapeuta $fisioterapeuta): JsonResponse
     {
+        // QA RF-01: un recargo de Q 1,000 se guardó por error. Tope duro y confirmación para montos altos.
+        $max = Parametros::int('recargo_eleccion_max', 500);
+        $aviso = Parametros::int('recargo_eleccion_aviso', 100);
         $d = $request->validate([
-            'monto' => ['required', 'numeric', 'min:0'],
+            'monto' => ['required', 'numeric', 'min:0', 'max:'.$max],
             'vigenteDesde' => ['required', 'date_format:Y-m-d'],
-        ]);
+            'confirmar' => ['boolean'],
+        ], ['monto.max' => "El recargo no puede pasar de Q {$max}."]);
+        if ((float) $d['monto'] > $aviso && ! $request->boolean('confirmar')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['monto' => ["El recargo de Q {$d['monto']} es alto. Confírmelo para guardarlo."]]);
+        }
+        $antes = \App\Services\TarifaService::recargo($fisioterapeuta->id, $d['vigenteDesde']);
 
-        DB::transaction(function () use ($fisioterapeuta, $d) {
+        DB::transaction(function () use ($fisioterapeuta, $d, $antes, $request) {
+            $this->auditoria->registrar('UPDATE', 'tarifas_eleccion_fisio', $fisioterapeuta->id,
+                ['monto' => $antes], ['monto' => (float) $d['monto'], 'vigente_desde' => $d['vigenteDesde']], $request->user()->id);
             DB::table('tarifas_eleccion_fisio')->where('fisioterapeuta_id', $fisioterapeuta->id)
                 ->where('vigente_desde', '>=', $d['vigenteDesde'])->delete();
             DB::table('tarifas_eleccion_fisio')->where('fisioterapeuta_id', $fisioterapeuta->id)

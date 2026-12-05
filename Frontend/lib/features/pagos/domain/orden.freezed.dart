@@ -871,7 +871,7 @@ as String?,
 /// @nodoc
 mixin _$Orden {
 
- int get id; String get numero; String get estado; double get total; double get pagado; double get saldo; int? get pacienteId; List<OrdenDetalleItem> get detalles; List<PagoItem> get pagos;
+ int get id; String get numero; String get estado; double get total; double get pagado; double get saldo; int? get pacienteId; String? get pacienteNombre; String? get pacienteCodigo; String? get citaInicio; String? get codigoReserva; String? get creadaAt; List<OrdenDetalleItem> get detalles; List<PagoItem> get pagos;
 /// Create a copy of Orden
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -885,20 +885,20 @@ $OrdenCopyWith<Orden> get copyWith => _$OrdenCopyWithImpl<Orden>(this as Orden, 
 @override
 bool operator ==(Object other) {
   final _this = this as Orden;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Orden&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.numero, _this.numero) || other.numero == _this.numero)&&(identical(other.estado, _this.estado) || other.estado == _this.estado)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.pagado, _this.pagado) || other.pagado == _this.pagado)&&(identical(other.saldo, _this.saldo) || other.saldo == _this.saldo)&&(identical(other.pacienteId, _this.pacienteId) || other.pacienteId == _this.pacienteId)&&const DeepCollectionEquality().equals(other.detalles, _this.detalles)&&const DeepCollectionEquality().equals(other.pagos, _this.pagos));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Orden&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.numero, _this.numero) || other.numero == _this.numero)&&(identical(other.estado, _this.estado) || other.estado == _this.estado)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.pagado, _this.pagado) || other.pagado == _this.pagado)&&(identical(other.saldo, _this.saldo) || other.saldo == _this.saldo)&&(identical(other.pacienteId, _this.pacienteId) || other.pacienteId == _this.pacienteId)&&(identical(other.pacienteNombre, _this.pacienteNombre) || other.pacienteNombre == _this.pacienteNombre)&&(identical(other.pacienteCodigo, _this.pacienteCodigo) || other.pacienteCodigo == _this.pacienteCodigo)&&(identical(other.citaInicio, _this.citaInicio) || other.citaInicio == _this.citaInicio)&&(identical(other.codigoReserva, _this.codigoReserva) || other.codigoReserva == _this.codigoReserva)&&(identical(other.creadaAt, _this.creadaAt) || other.creadaAt == _this.creadaAt)&&const DeepCollectionEquality().equals(other.detalles, _this.detalles)&&const DeepCollectionEquality().equals(other.pagos, _this.pagos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Orden;
-  return Object.hash(runtimeType,_this.id,_this.numero,_this.estado,_this.total,_this.pagado,_this.saldo,_this.pacienteId,const DeepCollectionEquality().hash(_this.detalles),const DeepCollectionEquality().hash(_this.pagos));
+  return Object.hash(runtimeType,_this.id,_this.numero,_this.estado,_this.total,_this.pagado,_this.saldo,_this.pacienteId,_this.pacienteNombre,_this.pacienteCodigo,_this.citaInicio,_this.codigoReserva,_this.creadaAt,const DeepCollectionEquality().hash(_this.detalles),const DeepCollectionEquality().hash(_this.pagos));
 }
 
 @override
 String toString() {
   final _this = this as Orden;
-  return 'Orden(id: ${_this.id}, numero: ${_this.numero}, estado: ${_this.estado}, total: ${_this.total}, pagado: ${_this.pagado}, saldo: ${_this.saldo}, pacienteId: ${_this.pacienteId}, detalles: ${_this.detalles}, pagos: ${_this.pagos})';
+  return 'Orden(id: ${_this.id}, numero: ${_this.numero}, estado: ${_this.estado}, total: ${_this.total}, pagado: ${_this.pagado}, saldo: ${_this.saldo}, pacienteId: ${_this.pacienteId}, pacienteNombre: ${_this.pacienteNombre}, pacienteCodigo: ${_this.pacienteCodigo}, citaInicio: ${_this.citaInicio}, codigoReserva: ${_this.codigoReserva}, creadaAt: ${_this.creadaAt}, detalles: ${_this.detalles}, pagos: ${_this.pagos})';
 }
 
 
@@ -909,7 +909,7 @@ abstract mixin class $OrdenCopyWith<$Res>  {
   factory $OrdenCopyWith(Orden value, $Res Function(Orden) _then) = _$OrdenCopyWithImpl;
 @useResult
 $Res call({
- int id, String numero, String estado, double total, double pagado, double saldo, int? pacienteId, List<OrdenDetalleItem> detalles, List<PagoItem> pagos
+ int id, String numero, String estado, double total, double pagado, double saldo, int? pacienteId, String? pacienteNombre, String? pacienteCodigo, String? citaInicio, String? codigoReserva, String? creadaAt, List<OrdenDetalleItem> detalles, List<PagoItem> pagos
 });
 
 
@@ -926,7 +926,7 @@ class _$OrdenCopyWithImpl<$Res>
 
 /// Create a copy of Orden
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? numero = null,Object? estado = null,Object? total = null,Object? pagado = null,Object? saldo = null,Object? pacienteId = freezed,Object? detalles = null,Object? pagos = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? numero = null,Object? estado = null,Object? total = null,Object? pagado = null,Object? saldo = null,Object? pacienteId = freezed,Object? pacienteNombre = freezed,Object? pacienteCodigo = freezed,Object? citaInicio = freezed,Object? codigoReserva = freezed,Object? creadaAt = freezed,Object? detalles = null,Object? pagos = null,}) {
   return _then(Orden(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,numero: null == numero ? _self.numero : numero // ignore: cast_nullable_to_non_nullable
@@ -935,7 +935,12 @@ as String,total: null == total ? _self.total : total // ignore: cast_nullable_to
 as double,pagado: null == pagado ? _self.pagado : pagado // ignore: cast_nullable_to_non_nullable
 as double,saldo: null == saldo ? _self.saldo : saldo // ignore: cast_nullable_to_non_nullable
 as double,pacienteId: freezed == pacienteId ? _self.pacienteId : pacienteId // ignore: cast_nullable_to_non_nullable
-as int?,detalles: null == detalles ? _self.detalles : detalles // ignore: cast_nullable_to_non_nullable
+as int?,pacienteNombre: freezed == pacienteNombre ? _self.pacienteNombre : pacienteNombre // ignore: cast_nullable_to_non_nullable
+as String?,pacienteCodigo: freezed == pacienteCodigo ? _self.pacienteCodigo : pacienteCodigo // ignore: cast_nullable_to_non_nullable
+as String?,citaInicio: freezed == citaInicio ? _self.citaInicio : citaInicio // ignore: cast_nullable_to_non_nullable
+as String?,codigoReserva: freezed == codigoReserva ? _self.codigoReserva : codigoReserva // ignore: cast_nullable_to_non_nullable
+as String?,creadaAt: freezed == creadaAt ? _self.creadaAt : creadaAt // ignore: cast_nullable_to_non_nullable
+as String?,detalles: null == detalles ? _self.detalles : detalles // ignore: cast_nullable_to_non_nullable
 as List<OrdenDetalleItem>,pagos: null == pagos ? _self.pagos : pagos // ignore: cast_nullable_to_non_nullable
 as List<PagoItem>,
   ));
@@ -1022,10 +1027,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  String? pacienteNombre,  String? pacienteCodigo,  String? citaInicio,  String? codigoReserva,  String? creadaAt,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Orden() when $default != null:
-return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.detalles,_that.pagos);case _:
+return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.pacienteNombre,_that.pacienteCodigo,_that.citaInicio,_that.codigoReserva,_that.creadaAt,_that.detalles,_that.pagos);case _:
   return orElse();
 
 }
@@ -1043,10 +1048,10 @@ return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  String? pacienteNombre,  String? pacienteCodigo,  String? citaInicio,  String? codigoReserva,  String? creadaAt,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)  $default,) {final _that = this;
 switch (_that) {
 case _Orden():
-return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.detalles,_that.pagos);case _:
+return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.pacienteNombre,_that.pacienteCodigo,_that.citaInicio,_that.codigoReserva,_that.creadaAt,_that.detalles,_that.pagos);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1063,10 +1068,10 @@ return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String numero,  String estado,  double total,  double pagado,  double saldo,  int? pacienteId,  String? pacienteNombre,  String? pacienteCodigo,  String? citaInicio,  String? codigoReserva,  String? creadaAt,  List<OrdenDetalleItem> detalles,  List<PagoItem> pagos)?  $default,) {final _that = this;
 switch (_that) {
 case _Orden() when $default != null:
-return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.detalles,_that.pagos);case _:
+return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_that.saldo,_that.pacienteId,_that.pacienteNombre,_that.pacienteCodigo,_that.citaInicio,_that.codigoReserva,_that.creadaAt,_that.detalles,_that.pagos);case _:
   return null;
 
 }
@@ -1078,7 +1083,7 @@ return $default(_that.id,_that.numero,_that.estado,_that.total,_that.pagado,_tha
 @JsonSerializable()
 
 class _Orden implements Orden {
-  const _Orden({required this.id, required this.numero, required this.estado, required this.total, required this.pagado, required this.saldo, this.pacienteId,  List<OrdenDetalleItem> detalles = const <OrdenDetalleItem>[],  List<PagoItem> pagos = const <PagoItem>[]}): _detalles = detalles,_pagos = pagos;
+  const _Orden({required this.id, required this.numero, required this.estado, required this.total, required this.pagado, required this.saldo, this.pacienteId, this.pacienteNombre, this.pacienteCodigo, this.citaInicio, this.codigoReserva, this.creadaAt,  List<OrdenDetalleItem> detalles = const <OrdenDetalleItem>[],  List<PagoItem> pagos = const <PagoItem>[]}): _detalles = detalles,_pagos = pagos;
   factory _Orden.fromJson(Map<String, dynamic> json) => _$OrdenFromJson(json);
 
 @override final  int id;
@@ -1088,6 +1093,11 @@ class _Orden implements Orden {
 @override final  double pagado;
 @override final  double saldo;
 @override final  int? pacienteId;
+@override final  String? pacienteNombre;
+@override final  String? pacienteCodigo;
+@override final  String? citaInicio;
+@override final  String? codigoReserva;
+@override final  String? creadaAt;
  final  List<OrdenDetalleItem> _detalles;
 @override@JsonKey() List<OrdenDetalleItem> get detalles {
   if (_detalles is EqualUnmodifiableListView) return _detalles;
@@ -1116,18 +1126,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Orden&&(identical(other.id, id) || other.id == id)&&(identical(other.numero, numero) || other.numero == numero)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.total, total) || other.total == total)&&(identical(other.pagado, pagado) || other.pagado == pagado)&&(identical(other.saldo, saldo) || other.saldo == saldo)&&(identical(other.pacienteId, pacienteId) || other.pacienteId == pacienteId)&&const DeepCollectionEquality().equals(other.detalles, _detalles)&&const DeepCollectionEquality().equals(other.pagos, _pagos));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Orden&&(identical(other.id, id) || other.id == id)&&(identical(other.numero, numero) || other.numero == numero)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.total, total) || other.total == total)&&(identical(other.pagado, pagado) || other.pagado == pagado)&&(identical(other.saldo, saldo) || other.saldo == saldo)&&(identical(other.pacienteId, pacienteId) || other.pacienteId == pacienteId)&&(identical(other.pacienteNombre, pacienteNombre) || other.pacienteNombre == pacienteNombre)&&(identical(other.pacienteCodigo, pacienteCodigo) || other.pacienteCodigo == pacienteCodigo)&&(identical(other.citaInicio, citaInicio) || other.citaInicio == citaInicio)&&(identical(other.codigoReserva, codigoReserva) || other.codigoReserva == codigoReserva)&&(identical(other.creadaAt, creadaAt) || other.creadaAt == creadaAt)&&const DeepCollectionEquality().equals(other.detalles, _detalles)&&const DeepCollectionEquality().equals(other.pagos, _pagos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,numero,estado,total,pagado,saldo,pacienteId,const DeepCollectionEquality().hash(_detalles),const DeepCollectionEquality().hash(_pagos));
+    return Object.hash(runtimeType,id,numero,estado,total,pagado,saldo,pacienteId,pacienteNombre,pacienteCodigo,citaInicio,codigoReserva,creadaAt,const DeepCollectionEquality().hash(_detalles),const DeepCollectionEquality().hash(_pagos));
 }
 
 @override
 String toString() {
-    return 'Orden(id: $id, numero: $numero, estado: $estado, total: $total, pagado: $pagado, saldo: $saldo, pacienteId: $pacienteId, detalles: $detalles, pagos: $pagos)';
+    return 'Orden(id: $id, numero: $numero, estado: $estado, total: $total, pagado: $pagado, saldo: $saldo, pacienteId: $pacienteId, pacienteNombre: $pacienteNombre, pacienteCodigo: $pacienteCodigo, citaInicio: $citaInicio, codigoReserva: $codigoReserva, creadaAt: $creadaAt, detalles: $detalles, pagos: $pagos)';
 }
 
 
@@ -1138,7 +1148,7 @@ abstract mixin class _$OrdenCopyWith<$Res> implements $OrdenCopyWith<$Res> {
   factory _$OrdenCopyWith(_Orden value, $Res Function(_Orden) _then) = __$OrdenCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String numero, String estado, double total, double pagado, double saldo, int? pacienteId, List<OrdenDetalleItem> detalles, List<PagoItem> pagos
+ int id, String numero, String estado, double total, double pagado, double saldo, int? pacienteId, String? pacienteNombre, String? pacienteCodigo, String? citaInicio, String? codigoReserva, String? creadaAt, List<OrdenDetalleItem> detalles, List<PagoItem> pagos
 });
 
 
@@ -1155,7 +1165,7 @@ class __$OrdenCopyWithImpl<$Res>
 
 /// Create a copy of Orden
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? numero = null,Object? estado = null,Object? total = null,Object? pagado = null,Object? saldo = null,Object? pacienteId = freezed,Object? detalles = null,Object? pagos = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? numero = null,Object? estado = null,Object? total = null,Object? pagado = null,Object? saldo = null,Object? pacienteId = freezed,Object? pacienteNombre = freezed,Object? pacienteCodigo = freezed,Object? citaInicio = freezed,Object? codigoReserva = freezed,Object? creadaAt = freezed,Object? detalles = null,Object? pagos = null,}) {
   return _then(_Orden(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,numero: null == numero ? _self.numero : numero // ignore: cast_nullable_to_non_nullable
@@ -1164,7 +1174,12 @@ as String,total: null == total ? _self.total : total // ignore: cast_nullable_to
 as double,pagado: null == pagado ? _self.pagado : pagado // ignore: cast_nullable_to_non_nullable
 as double,saldo: null == saldo ? _self.saldo : saldo // ignore: cast_nullable_to_non_nullable
 as double,pacienteId: freezed == pacienteId ? _self.pacienteId : pacienteId // ignore: cast_nullable_to_non_nullable
-as int?,detalles: null == detalles ? _self._detalles : detalles // ignore: cast_nullable_to_non_nullable
+as int?,pacienteNombre: freezed == pacienteNombre ? _self.pacienteNombre : pacienteNombre // ignore: cast_nullable_to_non_nullable
+as String?,pacienteCodigo: freezed == pacienteCodigo ? _self.pacienteCodigo : pacienteCodigo // ignore: cast_nullable_to_non_nullable
+as String?,citaInicio: freezed == citaInicio ? _self.citaInicio : citaInicio // ignore: cast_nullable_to_non_nullable
+as String?,codigoReserva: freezed == codigoReserva ? _self.codigoReserva : codigoReserva // ignore: cast_nullable_to_non_nullable
+as String?,creadaAt: freezed == creadaAt ? _self.creadaAt : creadaAt // ignore: cast_nullable_to_non_nullable
+as String?,detalles: null == detalles ? _self._detalles : detalles // ignore: cast_nullable_to_non_nullable
 as List<OrdenDetalleItem>,pagos: null == pagos ? _self._pagos : pagos // ignore: cast_nullable_to_non_nullable
 as List<PagoItem>,
   ));

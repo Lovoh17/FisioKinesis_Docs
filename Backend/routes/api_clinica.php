@@ -31,6 +31,9 @@ Route::get('/feriados', [CatalogoController::class, 'feriados']);
 Route::middleware('rol:ADMIN')->group(function () {
     Route::post('/servicios/{servicio}/precios', [CatalogoController::class, 'storePrecio']);
     Route::post('/feriados', [CatalogoController::class, 'storeFeriado']);
+    Route::get('/catalogos/gestion', [CatalogoController::class, 'gestion']);
+    Route::post('/catalogos/{tipo}', [CatalogoController::class, 'storeItem'])->whereIn('tipo', ['consultorios', 'especialidades', 'tecnicas', 'metodos-pago']);
+    Route::patch('/catalogos/{tipo}/{id}', [CatalogoController::class, 'updateItem'])->whereIn('tipo', ['consultorios', 'especialidades', 'tecnicas', 'metodos-pago']);
     Route::delete('/feriados/{fecha}', [CatalogoController::class, 'destroyFeriado']);
 });
 

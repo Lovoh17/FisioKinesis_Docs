@@ -14,6 +14,7 @@ import '../../../core/widgets/loading_view.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/dashboard_repository.dart';
 import '../domain/dashboard_resumen.dart';
+import '../../citas/domain/cita.dart';
 
 /// P17 · Dashboard por rol (Admin, Recepción, Fisioterapeuta).
 class DashboardPage extends ConsumerStatefulWidget {
@@ -78,6 +79,27 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           const SizedBox(height: 24),
           _Kpis(resumen: r),
           const SizedBox(height: 20),
+          if (r.porCerrar.isNotEmpty) ...[
+            _ProximasCitas(
+              resumen: r,
+              titulo: 'Citas pasadas sin cerrar (${r.porCerrarTotal})',
+              subtitulo: 'Ya terminaron y siguen como programadas. Márquelas como completadas o "No asistió".',
+              citas: r.porCerrar,
+              alerta: true,
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (r.misCitasHoy != null) ...[
+            _ProximasCitas(
+              resumen: r,
+              titulo: 'Mis citas de hoy (${r.misCitasHoy!.length})',
+              citas: r.misCitasHoy!,
+              accionRuta: '/mi-agenda',
+              accionTexto: 'Mi agenda',
+              vacio: 'No tiene citas hoy',
+            ),
+            const SizedBox(height: 20),
+          ],
           LayoutBuilder(builder: (_, c) {
             final proximas = _ProximasCitas(resumen: r);
             final lateral = _Lateral(resumen: r);
@@ -140,7 +162,7 @@ class _Kpis extends StatelessWidget {
           detalle: 'Órdenes con saldo',
           icono: Icons.account_balance_wallet_outlined,
           color: Marca.aviso,
-          onTap: () => context.go('/pagos'),
+          onTap: () => context.go('/caja'),
         ),
     ];
 
@@ -162,24 +184,56 @@ class _Kpis extends StatelessWidget {
 }
 
 class _ProximasCitas extends StatelessWidget {
-  const _ProximasCitas({required this.resumen});
+  const _ProximasCitas({
+    required this.resumen,
+    this.titulo = 'Próximas citas',
+    this.subtitulo,
+    this.citas,
+    this.alerta = false,
+    this.accionRuta = '/agenda',
+    this.accionTexto = 'Ver agenda',
+    this.vacio = 'No hay citas próximas',
+  });
 
   final DashboardResumen resumen;
+  final String titulo;
+  final String? subtitulo;
+  final List<Cita>? citas;
+  final bool alerta;
+  final String accionRuta;
+  final String accionTexto;
+  final String vacio;
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final lista = citas ?? resumen.proximasCitas;
     return SectionCard(
-      titulo: 'Próximas citas',
-      accion: TextButton(onPressed: () => context.go('/agenda'), child: const Text('Ver agenda')),
-      child: resumen.proximasCitas.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: EmptyState(titulo: 'No hay citas próximas', subtitulo: 'Las nuevas reservas aparecerán aquí.', icono: Icons.event_available_outlined),
+      titulo: titulo,
+      accion: TextButton(onPressed: () => context.go(accionRuta), child: Text(accionTexto)),
+      child: lista.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: EmptyState(titulo: vacio, subtitulo: 'Las nuevas reservas aparecerán aquí.', icono: Icons.event_available_outlined),
             )
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, cita) in resumen.proximasCitas.indexed) ...[
+                if (subtitulo != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: alerta ? const Color(0xFFFFF4E5) : Marca.fondo,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(children: [
+                      Icon(alerta ? Icons.warning_amber_rounded : Icons.info_outline, size: 18, color: alerta ? Marca.aviso : Marca.gris),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(subtitulo!, style: tt.bodySmall)),
+                    ]),
+                  ),
+                for (final (i, cita) in lista.indexed) ...[
                   if (i > 0) const Divider(),
                   InkWell(
                     borderRadius: BorderRadius.circular(10),

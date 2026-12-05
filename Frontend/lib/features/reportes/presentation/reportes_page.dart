@@ -6,6 +6,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/descargas.dart';
 import '../../../core/utils/fecha_utils.dart';
+import '../../../core/utils/rango_fechas.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
@@ -45,21 +46,27 @@ class _ReportesPageState extends ConsumerState<ReportesPage> {
   _Consulta get _q => (tipo: _tipo, desde: FechaUtils.formatYmd(_rango.start), hasta: FechaUtils.formatYmd(_rango.end));
 
   Future<void> _elegirRango() async {
-    final r = await showDateRangePicker(context: context, firstDate: DateTime(2025), lastDate: DateTime(2030), initialDateRange: _rango);
+    final r = await elegirRangoFechas(context, inicial: _rango);
     if (r != null) setState(() => _rango = r);
   }
 
-  void _atajo(String cual) {
+  static DateTimeRange _rangoAtajo(String cual) {
     final hoy = FechaUtils.ahoraGuatemala();
     final d = DateTime(hoy.year, hoy.month, hoy.day);
-    setState(() {
-      _rango = switch (cual) {
-        'semana' => DateTimeRange(start: d.subtract(Duration(days: d.weekday - 1)), end: d),
-        'mesPasado' => DateTimeRange(start: DateTime(d.year, d.month - 1, 1), end: DateTime(d.year, d.month, 0)),
-        '30' => DateTimeRange(start: d.subtract(const Duration(days: 29)), end: d),
-        _ => DateTimeRange(start: DateTime(d.year, d.month, 1), end: d),
-      };
-    });
+    return switch (cual) {
+      'semana' => DateTimeRange(start: d.subtract(Duration(days: d.weekday - 1)), end: d),
+      'mesPasado' => DateTimeRange(start: DateTime(d.year, d.month - 1, 1), end: DateTime(d.year, d.month, 0)),
+      '30' => DateTimeRange(start: d.subtract(const Duration(days: 29)), end: d),
+      _ => DateTimeRange(start: DateTime(d.year, d.month, 1), end: d),
+    };
+  }
+
+  void _atajo(String cual) => setState(() => _rango = _rangoAtajo(cual));
+
+  /// El atajo que coincide con el rango activo queda marcado (QA D-06 / AD-04).
+  bool _esAtajo(String cual) {
+    final r = _rangoAtajo(cual);
+    return DateUtils.isSameDay(r.start, _rango.start) && DateUtils.isSameDay(r.end, _rango.end);
   }
 
   @override
@@ -107,7 +114,7 @@ class _ReportesPageState extends ConsumerState<ReportesPage> {
             ),
             OutlinedButton.icon(onPressed: _elegirRango, icon: const Icon(Icons.date_range_outlined, size: 18), label: const Text('Rango')),
             for (final (k, l) in const [('mes', 'Este mes'), ('semana', 'Esta semana'), ('30', 'Últimos 30 días'), ('mesPasado', 'Mes pasado')])
-              ActionChip(label: Text(l), onPressed: () => _atajo(k)),
+              ChoiceChip(label: Text(l), selected: _esAtajo(k), onSelected: (_) => _atajo(k)),
           ],
         ),
         const SizedBox(height: 20),
@@ -166,6 +173,8 @@ class _TablaReporte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cols = (tabla['columnas'] as List).cast<String>();
+    final formatos = ((tabla['formatos'] as List?) ?? const []).cast<String>();
+    bool esNumero(int i) => i > 0 && i < formatos.length && formatos[i] != 'texto';
     final filas = (tabla['filas'] as List).cast<List>();
     final tt = Theme.of(context).textTheme;
 
@@ -184,14 +193,15 @@ class _TablaReporte extends StatelessWidget {
                     dataRowMaxHeight: 48,
                     horizontalMargin: 8,
                     columns: [
-                      for (final (i, col) in cols.indexed) DataColumn(label: Text(col), numeric: i > 0),
+                      for (final (i, col) in cols.indexed) DataColumn(label: Text(col), numeric: esNumero(i)),
                     ],
                     rows: [
                       for (final f in filas)
                         DataRow(cells: [
                           for (final (i, v) in f.indexed)
                             DataCell(Text(
-                              v is double ? v.toStringAsFixed(1) : '$v',
+                              // la API ya manda el texto formateado: 5, 8.25 h, 30.6 %, Q 1,234.00
+                              '$v',
                               style: i == 0 ? tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600) : tt.bodyMedium,
                             )),
                         ]),

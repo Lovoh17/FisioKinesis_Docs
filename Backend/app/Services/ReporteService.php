@@ -64,7 +64,7 @@ class ReporteService
             $n = $citas->where('fisioterapeuta_id', $f->id)->count();
             $totDisp += $disp;
             $totRes += $res;
-            $filasFisio[] = ["{$f->titulo} {$f->nombres} {$f->apellidos}", $n, round($disp / 60, 1), round($res / 60, 1), $this->pct($res, $disp)];
+            $filasFisio[] = ["{$f->titulo} {$f->nombres} {$f->apellidos}", $n, round($disp / 60, 2), round($res / 60, 2), $this->pct($res, $disp)];
         }
 
         $clinica = DB::table('horarios_clinica')->get()->keyBy('dia_semana');
@@ -78,7 +78,7 @@ class ReporteService
                 }
             }
             $res = $citas->where('consultorio_id', $co->id)->sum($min);
-            $filasCons[] = ["Clínica {$co->codigo}", $citas->where('consultorio_id', $co->id)->count(), round($disp / 60, 1), round($res / 60, 1), $this->pct($res, $disp)];
+            $filasCons[] = ["Clínica {$co->codigo}", $citas->where('consultorio_id', $co->id)->count(), round($disp / 60, 2), round($res / 60, 2), $this->pct($res, $disp)];
         }
 
         return [
@@ -87,13 +87,13 @@ class ReporteService
             'hasta' => $hasta,
             'resumen' => [
                 ['etiqueta' => 'Ocupación general', 'valor' => $this->pct($totRes, $totDisp).' %'],
-                ['etiqueta' => 'Horas reservadas', 'valor' => round($totRes / 60, 1).' h'],
-                ['etiqueta' => 'Horas disponibles', 'valor' => round($totDisp / 60, 1).' h'],
+                ['etiqueta' => 'Horas reservadas', 'valor' => number_format($totRes / 60, 2).' h'],
+                ['etiqueta' => 'Horas disponibles', 'valor' => number_format($totDisp / 60, 2).' h'],
                 ['etiqueta' => 'Citas', 'valor' => (string) $citas->count()],
             ],
             'tablas' => [
-                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Citas', 'Horas disponibles', 'Horas reservadas', 'Ocupación %'], 'filas' => $filasFisio],
-                ['titulo' => 'Por consultorio', 'columnas' => ['Consultorio', 'Citas', 'Horas de apertura', 'Horas ocupadas', 'Ocupación %'], 'filas' => $filasCons],
+                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Citas', 'Horas disponibles', 'Horas reservadas', 'Ocupación %'], 'formatos' => ['texto', 'entero', 'horas', 'horas', 'pct'], 'filas' => $filasFisio],
+                ['titulo' => 'Por consultorio', 'columnas' => ['Consultorio', 'Citas', 'Horas de apertura', 'Horas ocupadas', 'Ocupación %'], 'formatos' => ['texto', 'entero', 'horas', 'horas', 'pct'], 'filas' => $filasCons],
             ],
         ];
     }
@@ -117,9 +117,15 @@ class ReporteService
                 sum(case when c.estado = 'COMPLETADA' then 1 else 0 end) as completadas,
                 sum(case when c.estado = 'NO_ASISTIO' then 1 else 0 end) as no_shows,
                 sum(case when c.estado = 'CANCELADA' then 1 else 0 end) as canceladas")
-            ->groupBy('f.id', 'f.titulo', 'p.nombres', 'p.apellidos')->orderBy('f.id')->get()
-            ->map(fn ($r) => ["{$r->titulo} {$r->nombres} {$r->apellidos}", (int) $r->completadas, (int) $r->no_shows, (int) $r->canceladas,
-                $this->pct((int) $r->no_shows, (int) $r->completadas + (int) $r->no_shows)])->all();
+            ->selectRaw('f.id as fid')->groupBy('f.id', 'f.titulo', 'p.nombres', 'p.apellidos')->get()->keyBy('fid');
+        $porFisio = DB::table('fisioterapeutas as f')->join('personas as p', 'p.id', '=', 'f.persona_id')
+            ->where('f.activo', true)->orWhereIn('f.id', $porFisio->keys())->orderBy('f.id')->get(['f.id', 'f.titulo', 'p.nombres', 'p.apellidos'])
+            ->map(function ($f) use ($porFisio) {
+                $r = $porFisio[$f->id] ?? null;
+                [$c, $ns, $ca] = [(int) ($r->completadas ?? 0), (int) ($r->no_shows ?? 0), (int) ($r->canceladas ?? 0)];
+
+                return ["{$f->titulo} {$f->nombres} {$f->apellidos}", $c, $ns, $ca, $this->pct($ns, $c + $ns)];
+            })->all();
 
         $motivos = (clone $base)->join('cita_cancelaciones as cc', 'cc.cita_id', '=', 'c.id')->join('motivos_cancelacion as m', 'm.id', '=', 'cc.motivo_id')
             ->selectRaw('m.nombre, cc.cancelado_por, count(*) as n')->groupBy('m.nombre', 'cc.cancelado_por')->orderByDesc('n')->get()
@@ -141,9 +147,9 @@ class ReporteService
                 ['etiqueta' => 'Completadas', 'valor' => (string) $completadas],
             ],
             'tablas' => [
-                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Completadas', 'No asistió', 'Canceladas', 'Inasistencia %'], 'filas' => $porFisio],
-                ['titulo' => 'Motivos de cancelación', 'columnas' => ['Motivo', 'Canceló', 'Cantidad'], 'filas' => $motivos],
-                ['titulo' => 'Pacientes con más inasistencias', 'columnas' => ['Expediente', 'Paciente', 'No asistió'], 'filas' => $reincidentes],
+                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Completadas', 'No asistió', 'Canceladas', 'Inasistencia %'], 'formatos' => ['texto', 'entero', 'entero', 'entero', 'pct'], 'filas' => $porFisio],
+                ['titulo' => 'Motivos de cancelación', 'columnas' => ['Motivo', 'Canceló', 'Cantidad'], 'formatos' => ['texto', 'texto', 'entero'], 'filas' => $motivos],
+                ['titulo' => 'Pacientes con más inasistencias', 'columnas' => ['Expediente', 'Paciente', 'No asistió'], 'formatos' => ['texto', 'texto', 'entero'], 'filas' => $reincidentes],
             ],
         ];
     }
@@ -166,14 +172,23 @@ class ReporteService
             $j->on('od.orden_id', '=', 'pg.orden_id')->where('od.concepto', '=', 'SESION');
         })->join('citas as c', 'c.id', '=', 'od.cita_id');
 
+        // recargo de cada orden pagada (se cuenta una vez por orden, no por pago)
+        $recargoOrden = DB::table('orden_detalles')->where('concepto', 'RECARGO_ELECCION_FISIO')
+            ->whereIn('orden_id', (clone $pagos)->select('pg.orden_id'))
+            ->selectRaw('orden_id, sum(precio_unitario * cantidad) as r')->groupBy('orden_id')->pluck('r', 'orden_id');
+        $recargoPor = fn (string $col) => (clone $conCita)->distinct()->get(['pg.orden_id', $col.' as k'])
+            ->groupBy('k')->map(fn ($g) => round($g->sum(fn ($o) => (float) ($recargoOrden[$o->orden_id] ?? 0)), 2));
+        $recServ = $recargoPor('c.servicio_id');
         $porServicio = (clone $conCita)->join('servicios as s', 's.id', '=', 'c.servicio_id')
-            ->selectRaw('s.nombre, count(*) as n, sum(pg.monto) as total')->groupBy('s.nombre')->orderByDesc('total')->get()
-            ->map(fn ($r) => [$r->nombre, (int) $r->n, round((float) $r->total, 2)])->all();
+            ->selectRaw('s.id, s.nombre, count(*) as n, sum(pg.monto) as total')->groupBy('s.id', 's.nombre')->orderByDesc('total')->get()
+            ->map(fn ($r) => [$r->nombre, (int) $r->n, round((float) $r->total - ($recServ[$r->id] ?? 0), 2), $recServ[$r->id] ?? 0.0, round((float) $r->total, 2)])->all();
 
         $porFisio = (clone $conCita)->join('fisioterapeutas as f', 'f.id', '=', 'c.fisioterapeuta_id')->join('personas as p', 'p.id', '=', 'f.persona_id')
-            ->selectRaw('f.titulo, p.nombres, p.apellidos, count(*) as n, sum(pg.monto) as total')
-            ->groupBy('f.id', 'f.titulo', 'p.nombres', 'p.apellidos')->orderByDesc('total')->get()
-            ->map(fn ($r) => ["{$r->titulo} {$r->nombres} {$r->apellidos}", (int) $r->n, round((float) $r->total, 2)])->all();
+            ->selectRaw('f.id, f.titulo, p.nombres, p.apellidos, count(*) as n, sum(pg.monto) as total')
+            ->groupBy('f.id', 'f.titulo', 'p.nombres', 'p.apellidos')->orderByDesc('total')->get();
+        $recFisio = $recargoPor('c.fisioterapeuta_id');
+        $porFisio = $porFisio->map(fn ($r) => ["{$r->titulo} {$r->nombres} {$r->apellidos}", (int) $r->n,
+            round((float) $r->total - ($recFisio[$r->id] ?? 0), 2), $recFisio[$r->id] ?? 0.0, round((float) $r->total, 2)])->all();
 
         $recargos = round((float) DB::table('orden_detalles as od')->where('od.concepto', 'RECARGO_ELECCION_FISIO')
             ->whereIn('od.orden_id', (clone $pagos)->select('pg.orden_id'))->sum('od.precio_unitario'), 2);
@@ -190,11 +205,40 @@ class ReporteService
                 ['etiqueta' => 'Recargos por elección de fisio', 'valor' => 'Q '.number_format($recargos, 2)],
             ],
             'tablas' => [
-                ['titulo' => 'Por método de pago', 'columnas' => ['Método', 'Pagos', 'Total (Q)', '% del total'], 'filas' => $porMetodo],
-                ['titulo' => 'Por servicio', 'columnas' => ['Servicio', 'Pagos', 'Total (Q)'], 'filas' => $porServicio],
-                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Pagos', 'Total (Q)'], 'filas' => $porFisio],
+                ['titulo' => 'Por método de pago', 'columnas' => ['Método', 'Pagos', 'Total', '% del total'], 'formatos' => ['texto', 'entero', 'moneda', 'pct'], 'filas' => $porMetodo],
+                ['titulo' => 'Por servicio', 'columnas' => ['Servicio', 'Pagos', 'Sesiones', 'Recargos', 'Total'], 'formatos' => ['texto', 'entero', 'moneda', 'moneda', 'moneda'], 'filas' => $porServicio],
+                ['titulo' => 'Por fisioterapeuta', 'columnas' => ['Fisioterapeuta', 'Pagos', 'Sesiones', 'Recargos', 'Total'], 'formatos' => ['texto', 'entero', 'moneda', 'moneda', 'moneda'], 'filas' => $porFisio],
             ],
         ];
+    }
+
+    /**
+     * Mismo reporte con cada celda como texto listo para mostrar (pantalla y PDF):
+     * enteros sin decimales, horas con 2, % con 1 y montos como "Q 1,234.00" (QA F-05 / AF-05).
+     */
+    public static function formateado(array $r): array
+    {
+        foreach ($r['tablas'] as &$t) {
+            $fmt = $t['formatos'] ?? [];
+            $t['filas'] = array_map(fn ($fila) => array_map(fn ($v, $i) => self::celda($v, $fmt[$i] ?? 'texto'), $fila, array_keys($fila)), $t['filas']);
+        }
+
+        return $r;
+    }
+
+    public static function celda(mixed $v, string $formato): string
+    {
+        if (! is_numeric($v)) {
+            return (string) $v;
+        }
+
+        return match ($formato) {
+            'entero' => number_format((float) $v, 0),
+            'horas' => number_format((float) $v, 2).' h',
+            'pct' => number_format((float) $v, 1).' %',
+            'moneda' => 'Q '.number_format((float) $v, 2),
+            default => (string) $v,
+        };
     }
 
     private function pct(float $parte, float $todo): float

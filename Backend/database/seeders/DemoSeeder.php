@@ -18,18 +18,20 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        $this->password = Hash::make(env('SEED_PASSWORD', 'FisioDemo2026!'));
+        // QA F-02: el acceso rápido del login usa "password"; vacío o sin definir = "password" también
+        $this->password = Hash::make(env('SEED_PASSWORD') ?: 'password');
         $hoy = '2026-01-01';   // vigencia fija en el pasado: los horarios aplican sin importar la zona horaria
 
         // ---------- Personal de la clínica ----------
         $this->usuario('Administrador', 'Demo', 'admin@fisioagenda.test', [Rol::ADMIN]);
         $this->usuario('Recepción', 'Demo', 'recepcion@fisioagenda.test', [Rol::RECEPCION]);
 
+        // Los jueves trabajan los tres (QA D-05: antes solo Carlos y la agenda se veía vacía).
         // [nombres, apellidos, email, roles, especialidades, servicios, recargo, domicilio, color, horario]
         $fisios = [
             ['Ana', 'Pérez Demo', 'ana@fisioagenda.test', [Rol::FISIOTERAPEUTA, Rol::ADMIN],
                 ['Deportiva', 'Neurológica'], [1, 2, 3, 4, 5], 50.00, false, '#2E7D32',
-                ['bloques' => [[1, '07:00:00', '17:00:00'], [2, '07:00:00', '17:00:00'], [3, '07:00:00', '17:00:00'], [5, '07:00:00', '17:00:00'], [6, '08:00:00', '12:00:00']],
+                ['bloques' => [[1, '07:00:00', '17:00:00'], [2, '07:00:00', '17:00:00'], [3, '07:00:00', '17:00:00'], [4, '07:00:00', '12:00:00'], [5, '07:00:00', '17:00:00'], [6, '08:00:00', '12:00:00']],
                     'descanso' => ['12:00:00', '13:00:00']]],
             ['Carlos', 'Méndez Demo', 'carlos@fisioagenda.test', [Rol::FISIOTERAPEUTA],
                 ['Traumatológica / musculoesquelética'], [1, 2, 4, 5], 35.00, false, '#1565C0',
@@ -37,7 +39,7 @@ class DemoSeeder extends Seeder
                     'descanso' => ['13:00:00', '14:00:00']]],
             ['Sofía', 'Ramírez Demo', 'sofia@fisioagenda.test', [Rol::FISIOTERAPEUTA],
                 ['Geriátrica', 'Pediátrica / neurodesarrollo'], [1, 2, 6], 0.00, true, '#AD1457',
-                ['bloques' => [[1, '07:00:00', '15:00:00'], [2, '07:00:00', '15:00:00'], [3, '07:00:00', '15:00:00'], [5, '07:00:00', '15:00:00']],
+                ['bloques' => [[1, '07:00:00', '15:00:00'], [2, '07:00:00', '15:00:00'], [3, '07:00:00', '15:00:00'], [4, '07:00:00', '15:00:00'], [5, '07:00:00', '15:00:00']],
                     'descanso' => ['11:30:00', '12:00:00']]],
         ];
 

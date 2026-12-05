@@ -34,7 +34,7 @@ class DocumentoController extends Controller
             'simulado' => DB::table('pagos')->where('orden_id', $orden)->where('metodo', 'TARJETA_ONLINE')->exists(),
         ])->setPaper('letter');
 
-        return $pdf->download("comprobante-{$o['numero']}.pdf");
+        return $pdf->stream("comprobante-{$o['numero']}.pdf");
     }
 
     /** RF-35 · Exportar un reporte a Excel (CSV) o PDF. */
@@ -44,8 +44,9 @@ class DocumentoController extends Controller
         $nombre = "reporte-{$tipo}-{$r['desde']}-al-{$r['hasta']}";
 
         if ($request->query('formato') === 'pdf') {
-            return Pdf::loadView('documentos.reporte', ['r' => $r, 'emitido' => Tiempo::local(Tiempo::ahora())->format('d/m/Y H:i')])
-                ->setPaper('letter', 'landscape')->download("{$nombre}.pdf");
+            // inline: el navegador lo muestra directo en la pestaña nueva (QA AD-01)
+            return Pdf::loadView('documentos.reporte', ['r' => ReporteService::formateado($r), 'emitido' => Tiempo::local(Tiempo::ahora())->format('d/m/Y H:i')])
+                ->setPaper('letter', 'landscape')->stream("{$nombre}.pdf");
         }
 
         return response($this->reportes->aCsv($r), 200, [

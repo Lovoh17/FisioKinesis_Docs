@@ -46,7 +46,7 @@ class UsuarioController extends Controller
             'fisioterapeuta.especialidades.*' => ['integer', 'exists:especialidades,id'],
             'fisioterapeuta.servicios' => ['array'],
             'fisioterapeuta.servicios.*' => ['integer', 'exists:servicios,id'],
-            'fisioterapeuta.recargoEleccion' => ['nullable', 'numeric', 'min:0'],
+            'fisioterapeuta.recargoEleccion' => ['nullable', 'numeric', 'min:0', 'max:'.\App\Support\Parametros::int('recargo_eleccion_max', 500)],
         ]);
 
         $usuario = DB::transaction(function () use ($d) {

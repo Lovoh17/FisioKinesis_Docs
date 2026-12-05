@@ -29,6 +29,7 @@ class DashboardController extends Controller
             $d['fecha'] ?? Tiempo::hoyLocal(),
             $fisioId,
             verFinanzas: $u->tieneRol(Rol::ADMIN, Rol::RECEPCION),
+            miFisioId: $u->fisioterapeuta?->id,
         ));
     }
 }

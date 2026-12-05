@@ -7,7 +7,7 @@ actualizado: 2026-12-01
 
 Volver a [[00 Inicio]] · Métricas: [[Métricas de calidad]] · API: [[API REST]]
 
-**Resultado actual: Backend 93 pruebas · 504 verificaciones · 0 fallas** (`php artisan test`) · **Flutter 19 pruebas en verde** (`flutter test`) · `flutter analyze` sin problemas.
+**Resultado actual: Backend 103 pruebas · 562 verificaciones · 0 fallas** (`php artisan test`) · **Flutter 23 pruebas en verde** (`flutter test`) · `flutter analyze` sin problemas.
 
 ## Cómo correrlas
 ```powershell
@@ -25,6 +25,7 @@ Cada prueba usa una BD SQLite en memoria con todas las migraciones y los datos d
 | `tests/Feature/AtencionDashboardTest.php` | M07 · M03 | 8 | Flujo llegada → iniciar → finalizar con nota y técnicas; otro fisio no puede atender; EVA 11 rechazada; nota editable 48 h y luego solo adendum; **plan cuenta sesiones desde las citas** (vista, no contador); dashboard con ocupación exacta (1470 min laborales), ingresos y por cobrar; fisio sin finanzas; tasa de no-show y bloqueo de reserva en línea por reincidencia |
 | `tests/Feature/NotificacionesTest.php` | M13 | 9 | Correo al crear, reprogramar y cancelar; aviso al fisio y a recepción en la base; recordatorios 24 h y 2 h dentro de 07:00–20:00; cancelar borra recordatorios; reintentos; confirmar y cancelar por enlace público; **autorización del canal privado de Reverb** |
 | `tests/Feature/CierreMvpTest.php` | M01 · M04 · M11 · M08 · M14 | 9 | Recuperar contraseña (misma respuesta exista o no el correo); mensajes en español; citas recurrentes con choques reportados; reportes por rango; exportación con **enlace firmado**; comprobante PDF solo del dueño; auditoría solo admin |
+| `tests/Feature/CorreccionesQaTest.php` | QA 04/12 | 10 | Caja con paciente y búsqueda; orden con tildes; tope y confirmación del recargo (Recepción 403); permisos de Recepción; auditoría legible con filtros; reportes formateados; PDF inline; gestión de catálogos; citas sin cerrar; contraseña demo |
 
 ## Defectos que las pruebas encontraron (y se corrigieron)
 | Defecto | Cómo se detectó | Corrección |

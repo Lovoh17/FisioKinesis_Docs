@@ -45,7 +45,7 @@ cd Backend; php artisan migrate:fresh --seed; php artisan serve
 - Para que las reservas en línea no pagadas se liberen solas, en una tercera terminal: `php artisan schedule:work` (opcional en la demo).
 
 ### Cuentas de demostración
-Todas usan la contraseña de `SEED_PASSWORD` del `.env` del Backend. Si está vacía, se usa el valor por defecto de `Backend/database/seeders/DemoSeeder.php`. Son personas ficticias.
+Todas usan la contraseña de `SEED_PASSWORD` del `.env` del Backend. Si está vacía, es `password`, la misma que usan los botones de acceso rápido. Son personas ficticias.
 
 | Correo | Rol(es) | Para probar |
 |---|---|---|

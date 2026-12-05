@@ -255,7 +255,7 @@ class _FisiosTab extends ConsumerWidget {
             TextField(
               controller: montoCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Recargo (Q)'),
+              decoration: const InputDecoration(labelText: 'Recargo (Q)', helperText: 'Máximo Q 500. Q 0 = sin recargo'),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -277,13 +277,35 @@ class _FisiosTab extends ConsumerWidget {
       ),
     );
     if (ok == true) {
-      final monto = double.tryParse(montoCtrl.text.trim());
+      final monto = double.tryParse(montoCtrl.text.trim().replaceAll(',', ''));
       if (monto == null || monto < 0) return;
+      // QA RF-01: confirmar montos altos antes de guardar (el backend además pone un tope de Q 500)
+      var confirmar = false;
+      if (monto > 100) {
+        if (!context.mounted) return;
+        confirmar = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('¿Confirmar recargo alto?'),
+                content: Text(
+                  'Va a cobrar ${FormatoUtils.quetzales(monto)} extra a cada paciente que elija a ${fisio.nombre}. '
+                  'Hoy el recargo es ${FormatoUtils.quetzales(fisio.recargoEleccion)}.',
+                ),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sí, guardar')),
+                ],
+              ),
+            ) ??
+            false;
+        if (!confirmar) return;
+      }
       try {
         await ref.read(personalRepositoryProvider).actualizarTarifaEleccion(
               fisioId: fisio.id,
               monto: monto,
               vigenteDesde: fechaCtrl.text.trim(),
+              confirmar: confirmar,
             );
         ref.invalidate(fisioterapeutasProvider);
       } on ApiException catch (e) {

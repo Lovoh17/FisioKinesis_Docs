@@ -1,6 +1,6 @@
 ---
 tags: [gestion, avance, estado]
-actualizado: 2026-12-01
+actualizado: 2026-12-05
 ---
 
 # Avance del proyecto
@@ -19,8 +19,8 @@ Volver a [[00 Inicio]] · Plan: [[Plan de trabajo]] · Pruebas: [[Pruebas automa
 |---|---|---|
 | Documentación (vault) | ✅ | Contexto, 62 RF, 18 RNF, 22 reglas, casos de uso, validación, BD normalizada, API, pantallas, plan, riesgos, métricas, pruebas |
 | Base de datos | ✅ | SQLite normalizada a 3FN, con migraciones Laravel ([[Esquema de base de datos]]) + tabla `notifications` de Laravel |
-| Backend (API) | ✅ | Laravel 13 · **68 endpoints** en 14 módulos · **93 pruebas en verde (504 verificaciones)** |
-| Frontend (app) | ✅ | Flutter Web · **22 pantallas** + grilla horaria · **19 pruebas en verde** · paleta de Fisiokinesis |
+| Backend (API) | ✅ | Laravel 13 · **68 endpoints** en 14 módulos · **103 pruebas en verde (562 verificaciones)** |
+| Frontend (app) | ✅ | Flutter Web · **22 pantallas** + grilla horaria · **23 pruebas en verde** · paleta de Fisiokinesis |
 | Correo | ✅ (falta la contraseña) | Mailer propio de Laravel, emisor `lovoh17@gmail.com` por SMTP de Gmail, con respaldo al log |
 | Tiempo real | ✅ | **Laravel Reverb** (WebSockets) + campana de avisos en la app |
 | Datos de demostración | ✅ | 6 cuentas, 9 pacientes, ~57 citas con notas y pagos |
@@ -62,6 +62,32 @@ Volver a [[00 Inicio]] · Plan: [[Plan de trabajo]] · Pruebas: [[Pruebas automa
 4. **Auditoría completa (RF-36):** altas y cambios de citas, pacientes, usuarios y pagos, con el antes y el después. Pantalla de consulta con filtros para el admin.
 5. **Recuperar contraseña (RF-03)** por correo, **citas recurrentes (RF-20)**, **comprobante PDF (RF-28)** y **código QR (RF-58)**.
 6. **Mensajes de validación en español.**
+
+## 4b. Correcciones de QA (05/12/2026)
+
+Los reportes de QA del 04/12 (roles Admin, Recepción y Fisioterapeuta) dejaron 12 fallos distintos, unos 20 detalles y 6 puntos por confirmar. Todos quedaron resueltos o verificados:
+
+| QA | Corrección |
+|---|---|
+| F-01 / RF-02 / AF-03 Caja | Cada orden muestra **paciente, expediente y fecha de la cita**; buscador por paciente, expediente u orden; estado legible ("Pendiente de cobro", "Pago parcial") |
+| RF-01 / AF-02 Recargo de Q 1,000 | Solo Admin puede cambiarlo (verificado: Recepción recibe 403). **Tope de Q 500**, confirmación arriba de Q 100 y queda en auditoría. El Q 1,000 se guardó en la copia de QA: se revierte desde Personal → Recargo |
+| F-02 / RC-05 Acceso rápido | La contraseña demo por defecto ahora es `password`, igual que los botones del login |
+| F-03 Orden con tildes | Pacientes ordenados sin tildes: Mejía, Méndez, Morales |
+| F-04 / AF-07 / D-02 Auditoría | Dice "Paciente: María Ruiz (FK-000001)" en vez de "pacientes #11"; filtros por **usuario y rango de fechas** |
+| F-05 / AF-05 / RD-04 / AD-02 / AD-03 / AD-04 / D-06 / AF-01 Reportes | Enteros sin ".0", montos "Q 1,234.00", horas con 2 decimales; recargos en columna aparte; todos los fisios aunque tengan 0; atajo activo marcado; el calendario abre en el mes actual |
+| AD-01 PDF | Se abre directo en la pestaña (inline) |
+| F-06 / F-07 / AF-06 / AD-07 / AD-09 Etiquetas | "En clínica", "Recepción", fechas dd/mm/aaaa y roles completos en el menú |
+| D-01 Usuarios | El interruptor dice Activo/Inactivo y pide confirmación |
+| D-04 Campana | Cada aviso dice "Ver cita →" y abre la cita |
+| RD-01 Enlaces pegados | `#/pacientes` o `#/caja` abren esa pantalla después de restaurar la sesión o de iniciar sesión |
+| AD-05 / RD-02 Citas pasadas | Tarjeta "Citas pasadas sin cerrar" en el Inicio |
+| AD-06 | Tarjeta "Mis citas de hoy" para quien es fisio y admin/recepción |
+| RD-03 Agenda | Citas de 45 min muestran el servicio; tooltip con el detalle |
+| D-05 Demo | Los jueves trabajan los tres fisios |
+| D-07 | La pantalla Caja ahora vive en `/caja` (`/pagos` redirige) |
+| AD-08 Catálogos | Alta, edición y desactivación de consultorios, especialidades, técnicas y métodos de pago |
+| D-03 Instalación | `iniciar.bat` y guía para Windows en el README |
+| RC-01 / RC-02 / RC-03 / RC-04 | Verificado con pruebas: Recepción no entra a Usuarios, Auditoría ni Catálogos (ni escribiendo la dirección), no ve datos clínicos, no cambia recargos; sí ve Personal para gestionar horarios y ausencias (es parte de su trabajo) |
 
 ## 5. Cómo levantar todo
 

@@ -34,7 +34,7 @@ Probar: <http://localhost:8000/api/v1/ping> → `{"app":"FisioAgenda","status":"
 | Fisio | `carlos@fisioagenda.test` (recargo Q35) · `sofia@fisioagenda.test` (sin recargo, va a domicilio) |
 | Paciente | `paciente@fisioagenda.test` |
 
-Contraseña: la de `SEED_PASSWORD` en `.env`; si está vacía, se usa el valor por defecto que está en `database/seeders/DemoSeeder.php`. Son personas ficticias.
+Contraseña: la de `SEED_PASSWORD` en `.env`; si está vacía, `password` (la misma que usan los botones de acceso rápido del login). Son personas ficticias.
 
 ## Base de datos
 - **Migraciones** (fuente de verdad) en `database/migrations/2026_12_01_1000*`, una por dominio: personas y seguridad, catálogos, personal, pacientes, agenda, clínico, finanzas, notificaciones y auditoría, vistas.

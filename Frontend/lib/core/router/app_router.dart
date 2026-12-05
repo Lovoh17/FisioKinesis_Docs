@@ -41,15 +41,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(refreshNotifier.dispose);
 
+  // QA RD-01: al pegar un enlace (#/pacientes) o recargar, la sesión se restaura
+  // después del primer redirect y la app caía en el Inicio. Se guarda el destino
+  // pedido y se abre en cuanto se sabe quién es el usuario (o después del login).
+  String? destinoPendiente;
+  const publicas = {'/login', '/registro', '/olvide', '/restablecer'};
+
   return GoRouter(
     initialLocation: '/',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
+      final loc = state.matchedLocation;
+
+      if (!auth.inicializado) {
+        if (loc != '/' && !publicas.contains(loc)) destinoPendiente = state.uri.toString();
+        return loc == '/' || publicas.contains(loc) ? null : '/';
+      }
+
+      final u = auth.usuario;
+      if (u != null && destinoPendiente != null && (loc == '/' || loc == '/login')) {
+        final destino = destinoPendiente!;
+        destinoPendiente = null;
+        return redirectPorRol(inicializado: true, usuario: u, location: Uri.parse(destino).path) ?? destino;
+      }
+      if (u == null && loc != '/' && !publicas.contains(loc)) destinoPendiente = state.uri.toString();
+
       return redirectPorRol(
         inicializado: auth.inicializado,
-        usuario: auth.usuario,
-        location: state.matchedLocation,
+        usuario: u,
+        location: loc,
       );
     },
     routes: [
@@ -136,9 +157,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: '/pagos',
+            path: '/caja',
             builder: (_, _) => const CajaPage(),
           ),
+          // dirección vieja: se mantiene para enlaces guardados (QA D-07)
+          GoRoute(path: '/pagos', redirect: (_, _) => '/caja'),
           GoRoute(
             path: '/personal',
             builder: (_, _) => const PersonalPage(),

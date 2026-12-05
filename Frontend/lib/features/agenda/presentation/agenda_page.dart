@@ -11,6 +11,7 @@ import '../../../core/widgets/loading_view.dart';
 import '../../citas/domain/cita.dart';
 import '../data/agenda_repository.dart';
 import '../domain/calendario_data.dart';
+import '../../../core/utils/etiquetas.dart';
 import 'agenda_grilla.dart';
 
 /// P02 · Agenda de la clínica (día / semana, columnas por fisioterapeuta).
@@ -251,7 +252,7 @@ class _CitaAgendaTile extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             Text(
-              '${cita.servicio} · ${cita.modalidad} · ${cita.fisioterapeuta}',
+              '${cita.servicio} · ${Etiquetas.modalidad(cita.modalidad)} · ${cita.fisioterapeuta}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

@@ -58,6 +58,11 @@ abstract class Orden with _$Orden {
     required double pagado,
     required double saldo,
     int? pacienteId,
+    String? pacienteNombre,
+    String? pacienteCodigo,
+    String? citaInicio,
+    String? codigoReserva,
+    String? creadaAt,
     @Default(<OrdenDetalleItem>[]) List<OrdenDetalleItem> detalles,
     @Default(<PagoItem>[]) List<PagoItem> pagos,
   }) = _Orden;

@@ -9,6 +9,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/estado_cita_badge.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../../core/utils/etiquetas.dart';
 import '../data/agenda_repository.dart';
 
 /// P07 · Mi agenda de hoy (para fisioterapeutas en móvil/tablet).
@@ -122,7 +123,7 @@ class _MiAgendaPageState extends ConsumerState<MiAgendaPage> {
                         ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text('${c.servicio} · ${c.modalidad}'),
+                          child: Text('${c.servicio} · ${Etiquetas.modalidad(c.modalidad)}'),
                         ),
                         trailing: estado.puedeIniciar || estado == EstadoCita.enCurso
                             ? FilledButton.icon(

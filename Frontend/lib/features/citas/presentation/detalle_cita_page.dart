@@ -351,7 +351,7 @@ class _DetalleCitaPageState extends ConsumerState<DetalleCitaPage> {
                     ),
                     trailing: esPersonal && cita.orden!.saldo > 0
                         ? FilledButton(
-                            onPressed: () => context.go('/pagos'),
+                            onPressed: () => context.go('/caja'),
                             child: const Text('Ir a caja'),
                           )
                         : null,

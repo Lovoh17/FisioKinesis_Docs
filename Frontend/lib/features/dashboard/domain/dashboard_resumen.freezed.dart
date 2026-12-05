@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DashboardResumen {
 
- String get fecha; String get alcance; CitasHoyResumen get citasHoy; OcupacionResumen get ocupacion; NoShowResumen get noShow30d; List<Cita> get proximasCitas; IngresosResumen? get ingresos; double? get porCobrar; ReservasCanalResumen? get reservasPorCanal30d; AlertasResumen? get alertas;
+ String get fecha; String get alcance; CitasHoyResumen get citasHoy; OcupacionResumen get ocupacion; NoShowResumen get noShow30d; List<Cita> get proximasCitas; List<Cita> get porCerrar; int get porCerrarTotal; List<Cita>? get misCitasHoy; IngresosResumen? get ingresos; double? get porCobrar; ReservasCanalResumen? get reservasPorCanal30d; AlertasResumen? get alertas;
 /// Create a copy of DashboardResumen
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $DashboardResumenCopyWith<DashboardResumen> get copyWith => _$DashboardResumenCo
 @override
 bool operator ==(Object other) {
   final _this = this as DashboardResumen;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardResumen&&(identical(other.fecha, _this.fecha) || other.fecha == _this.fecha)&&(identical(other.alcance, _this.alcance) || other.alcance == _this.alcance)&&(identical(other.citasHoy, _this.citasHoy) || other.citasHoy == _this.citasHoy)&&(identical(other.ocupacion, _this.ocupacion) || other.ocupacion == _this.ocupacion)&&(identical(other.noShow30d, _this.noShow30d) || other.noShow30d == _this.noShow30d)&&const DeepCollectionEquality().equals(other.proximasCitas, _this.proximasCitas)&&(identical(other.ingresos, _this.ingresos) || other.ingresos == _this.ingresos)&&(identical(other.porCobrar, _this.porCobrar) || other.porCobrar == _this.porCobrar)&&(identical(other.reservasPorCanal30d, _this.reservasPorCanal30d) || other.reservasPorCanal30d == _this.reservasPorCanal30d)&&(identical(other.alertas, _this.alertas) || other.alertas == _this.alertas));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardResumen&&(identical(other.fecha, _this.fecha) || other.fecha == _this.fecha)&&(identical(other.alcance, _this.alcance) || other.alcance == _this.alcance)&&(identical(other.citasHoy, _this.citasHoy) || other.citasHoy == _this.citasHoy)&&(identical(other.ocupacion, _this.ocupacion) || other.ocupacion == _this.ocupacion)&&(identical(other.noShow30d, _this.noShow30d) || other.noShow30d == _this.noShow30d)&&const DeepCollectionEquality().equals(other.proximasCitas, _this.proximasCitas)&&const DeepCollectionEquality().equals(other.porCerrar, _this.porCerrar)&&(identical(other.porCerrarTotal, _this.porCerrarTotal) || other.porCerrarTotal == _this.porCerrarTotal)&&const DeepCollectionEquality().equals(other.misCitasHoy, _this.misCitasHoy)&&(identical(other.ingresos, _this.ingresos) || other.ingresos == _this.ingresos)&&(identical(other.porCobrar, _this.porCobrar) || other.porCobrar == _this.porCobrar)&&(identical(other.reservasPorCanal30d, _this.reservasPorCanal30d) || other.reservasPorCanal30d == _this.reservasPorCanal30d)&&(identical(other.alertas, _this.alertas) || other.alertas == _this.alertas));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DashboardResumen;
-  return Object.hash(runtimeType,_this.fecha,_this.alcance,_this.citasHoy,_this.ocupacion,_this.noShow30d,const DeepCollectionEquality().hash(_this.proximasCitas),_this.ingresos,_this.porCobrar,_this.reservasPorCanal30d,_this.alertas);
+  return Object.hash(runtimeType,_this.fecha,_this.alcance,_this.citasHoy,_this.ocupacion,_this.noShow30d,const DeepCollectionEquality().hash(_this.proximasCitas),const DeepCollectionEquality().hash(_this.porCerrar),_this.porCerrarTotal,const DeepCollectionEquality().hash(_this.misCitasHoy),_this.ingresos,_this.porCobrar,_this.reservasPorCanal30d,_this.alertas);
 }
 
 @override
 String toString() {
   final _this = this as DashboardResumen;
-  return 'DashboardResumen(fecha: ${_this.fecha}, alcance: ${_this.alcance}, citasHoy: ${_this.citasHoy}, ocupacion: ${_this.ocupacion}, noShow30d: ${_this.noShow30d}, proximasCitas: ${_this.proximasCitas}, ingresos: ${_this.ingresos}, porCobrar: ${_this.porCobrar}, reservasPorCanal30d: ${_this.reservasPorCanal30d}, alertas: ${_this.alertas})';
+  return 'DashboardResumen(fecha: ${_this.fecha}, alcance: ${_this.alcance}, citasHoy: ${_this.citasHoy}, ocupacion: ${_this.ocupacion}, noShow30d: ${_this.noShow30d}, proximasCitas: ${_this.proximasCitas}, porCerrar: ${_this.porCerrar}, porCerrarTotal: ${_this.porCerrarTotal}, misCitasHoy: ${_this.misCitasHoy}, ingresos: ${_this.ingresos}, porCobrar: ${_this.porCobrar}, reservasPorCanal30d: ${_this.reservasPorCanal30d}, alertas: ${_this.alertas})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $DashboardResumenCopyWith<$Res>  {
   factory $DashboardResumenCopyWith(DashboardResumen value, $Res Function(DashboardResumen) _then) = _$DashboardResumenCopyWithImpl;
 @useResult
 $Res call({
- String fecha, String alcance, CitasHoyResumen citasHoy, OcupacionResumen ocupacion, NoShowResumen noShow30d, List<Cita> proximasCitas, IngresosResumen? ingresos, double? porCobrar, ReservasCanalResumen? reservasPorCanal30d, AlertasResumen? alertas
+ String fecha, String alcance, CitasHoyResumen citasHoy, OcupacionResumen ocupacion, NoShowResumen noShow30d, List<Cita> proximasCitas, List<Cita> porCerrar, int porCerrarTotal, List<Cita>? misCitasHoy, IngresosResumen? ingresos, double? porCobrar, ReservasCanalResumen? reservasPorCanal30d, AlertasResumen? alertas
 });
 
 
@@ -71,7 +71,7 @@ class _$DashboardResumenCopyWithImpl<$Res>
 
 /// Create a copy of DashboardResumen
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fecha = null,Object? alcance = null,Object? citasHoy = null,Object? ocupacion = null,Object? noShow30d = null,Object? proximasCitas = null,Object? ingresos = freezed,Object? porCobrar = freezed,Object? reservasPorCanal30d = freezed,Object? alertas = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fecha = null,Object? alcance = null,Object? citasHoy = null,Object? ocupacion = null,Object? noShow30d = null,Object? proximasCitas = null,Object? porCerrar = null,Object? porCerrarTotal = null,Object? misCitasHoy = freezed,Object? ingresos = freezed,Object? porCobrar = freezed,Object? reservasPorCanal30d = freezed,Object? alertas = freezed,}) {
   return _then(DashboardResumen(
 fecha: null == fecha ? _self.fecha : fecha // ignore: cast_nullable_to_non_nullable
 as String,alcance: null == alcance ? _self.alcance : alcance // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,10 @@ as String,citasHoy: null == citasHoy ? _self.citasHoy : citasHoy // ignore: cast
 as CitasHoyResumen,ocupacion: null == ocupacion ? _self.ocupacion : ocupacion // ignore: cast_nullable_to_non_nullable
 as OcupacionResumen,noShow30d: null == noShow30d ? _self.noShow30d : noShow30d // ignore: cast_nullable_to_non_nullable
 as NoShowResumen,proximasCitas: null == proximasCitas ? _self.proximasCitas : proximasCitas // ignore: cast_nullable_to_non_nullable
-as List<Cita>,ingresos: freezed == ingresos ? _self.ingresos : ingresos // ignore: cast_nullable_to_non_nullable
+as List<Cita>,porCerrar: null == porCerrar ? _self.porCerrar : porCerrar // ignore: cast_nullable_to_non_nullable
+as List<Cita>,porCerrarTotal: null == porCerrarTotal ? _self.porCerrarTotal : porCerrarTotal // ignore: cast_nullable_to_non_nullable
+as int,misCitasHoy: freezed == misCitasHoy ? _self.misCitasHoy : misCitasHoy // ignore: cast_nullable_to_non_nullable
+as List<Cita>?,ingresos: freezed == ingresos ? _self.ingresos : ingresos // ignore: cast_nullable_to_non_nullable
 as IngresosResumen?,porCobrar: freezed == porCobrar ? _self.porCobrar : porCobrar // ignore: cast_nullable_to_non_nullable
 as double?,reservasPorCanal30d: freezed == reservasPorCanal30d ? _self.reservasPorCanal30d : reservasPorCanal30d // ignore: cast_nullable_to_non_nullable
 as ReservasCanalResumen?,alertas: freezed == alertas ? _self.alertas : alertas // ignore: cast_nullable_to_non_nullable
@@ -231,10 +234,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  List<Cita> porCerrar,  int porCerrarTotal,  List<Cita>? misCitasHoy,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DashboardResumen() when $default != null:
-return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
+return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.porCerrar,_that.porCerrarTotal,_that.misCitasHoy,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
   return orElse();
 
 }
@@ -252,10 +255,10 @@ return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.n
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  List<Cita> porCerrar,  int porCerrarTotal,  List<Cita>? misCitasHoy,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)  $default,) {final _that = this;
 switch (_that) {
 case _DashboardResumen():
-return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
+return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.porCerrar,_that.porCerrarTotal,_that.misCitasHoy,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -272,10 +275,10 @@ return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.n
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fecha,  String alcance,  CitasHoyResumen citasHoy,  OcupacionResumen ocupacion,  NoShowResumen noShow30d,  List<Cita> proximasCitas,  List<Cita> porCerrar,  int porCerrarTotal,  List<Cita>? misCitasHoy,  IngresosResumen? ingresos,  double? porCobrar,  ReservasCanalResumen? reservasPorCanal30d,  AlertasResumen? alertas)?  $default,) {final _that = this;
 switch (_that) {
 case _DashboardResumen() when $default != null:
-return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
+return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.noShow30d,_that.proximasCitas,_that.porCerrar,_that.porCerrarTotal,_that.misCitasHoy,_that.ingresos,_that.porCobrar,_that.reservasPorCanal30d,_that.alertas);case _:
   return null;
 
 }
@@ -287,7 +290,7 @@ return $default(_that.fecha,_that.alcance,_that.citasHoy,_that.ocupacion,_that.n
 @JsonSerializable()
 
 class _DashboardResumen implements DashboardResumen {
-  const _DashboardResumen({required this.fecha, required this.alcance, required this.citasHoy, required this.ocupacion, required this.noShow30d,  List<Cita> proximasCitas = const <Cita>[], this.ingresos, this.porCobrar, this.reservasPorCanal30d, this.alertas}): _proximasCitas = proximasCitas;
+  const _DashboardResumen({required this.fecha, required this.alcance, required this.citasHoy, required this.ocupacion, required this.noShow30d,  List<Cita> proximasCitas = const <Cita>[],  List<Cita> porCerrar = const <Cita>[], this.porCerrarTotal = 0,  List<Cita>? misCitasHoy, this.ingresos, this.porCobrar, this.reservasPorCanal30d, this.alertas}): _proximasCitas = proximasCitas,_porCerrar = porCerrar,_misCitasHoy = misCitasHoy;
   factory _DashboardResumen.fromJson(Map<String, dynamic> json) => _$DashboardResumenFromJson(json);
 
 @override final  String fecha;
@@ -300,6 +303,23 @@ class _DashboardResumen implements DashboardResumen {
   if (_proximasCitas is EqualUnmodifiableListView) return _proximasCitas;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_proximasCitas);
+}
+
+ final  List<Cita> _porCerrar;
+@override@JsonKey() List<Cita> get porCerrar {
+  if (_porCerrar is EqualUnmodifiableListView) return _porCerrar;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_porCerrar);
+}
+
+@override@JsonKey() final  int porCerrarTotal;
+ final  List<Cita>? _misCitasHoy;
+@override List<Cita>? get misCitasHoy {
+  final value = _misCitasHoy;
+  if (value == null) return null;
+  if (_misCitasHoy is EqualUnmodifiableListView) return _misCitasHoy;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
 }
 
 @override final  IngresosResumen? ingresos;
@@ -320,18 +340,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardResumen&&(identical(other.fecha, fecha) || other.fecha == fecha)&&(identical(other.alcance, alcance) || other.alcance == alcance)&&(identical(other.citasHoy, citasHoy) || other.citasHoy == citasHoy)&&(identical(other.ocupacion, ocupacion) || other.ocupacion == ocupacion)&&(identical(other.noShow30d, noShow30d) || other.noShow30d == noShow30d)&&const DeepCollectionEquality().equals(other.proximasCitas, _proximasCitas)&&(identical(other.ingresos, ingresos) || other.ingresos == ingresos)&&(identical(other.porCobrar, porCobrar) || other.porCobrar == porCobrar)&&(identical(other.reservasPorCanal30d, reservasPorCanal30d) || other.reservasPorCanal30d == reservasPorCanal30d)&&(identical(other.alertas, alertas) || other.alertas == alertas));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardResumen&&(identical(other.fecha, fecha) || other.fecha == fecha)&&(identical(other.alcance, alcance) || other.alcance == alcance)&&(identical(other.citasHoy, citasHoy) || other.citasHoy == citasHoy)&&(identical(other.ocupacion, ocupacion) || other.ocupacion == ocupacion)&&(identical(other.noShow30d, noShow30d) || other.noShow30d == noShow30d)&&const DeepCollectionEquality().equals(other.proximasCitas, _proximasCitas)&&const DeepCollectionEquality().equals(other.porCerrar, _porCerrar)&&(identical(other.porCerrarTotal, porCerrarTotal) || other.porCerrarTotal == porCerrarTotal)&&const DeepCollectionEquality().equals(other.misCitasHoy, _misCitasHoy)&&(identical(other.ingresos, ingresos) || other.ingresos == ingresos)&&(identical(other.porCobrar, porCobrar) || other.porCobrar == porCobrar)&&(identical(other.reservasPorCanal30d, reservasPorCanal30d) || other.reservasPorCanal30d == reservasPorCanal30d)&&(identical(other.alertas, alertas) || other.alertas == alertas));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,fecha,alcance,citasHoy,ocupacion,noShow30d,const DeepCollectionEquality().hash(_proximasCitas),ingresos,porCobrar,reservasPorCanal30d,alertas);
+    return Object.hash(runtimeType,fecha,alcance,citasHoy,ocupacion,noShow30d,const DeepCollectionEquality().hash(_proximasCitas),const DeepCollectionEquality().hash(_porCerrar),porCerrarTotal,const DeepCollectionEquality().hash(_misCitasHoy),ingresos,porCobrar,reservasPorCanal30d,alertas);
 }
 
 @override
 String toString() {
-    return 'DashboardResumen(fecha: $fecha, alcance: $alcance, citasHoy: $citasHoy, ocupacion: $ocupacion, noShow30d: $noShow30d, proximasCitas: $proximasCitas, ingresos: $ingresos, porCobrar: $porCobrar, reservasPorCanal30d: $reservasPorCanal30d, alertas: $alertas)';
+    return 'DashboardResumen(fecha: $fecha, alcance: $alcance, citasHoy: $citasHoy, ocupacion: $ocupacion, noShow30d: $noShow30d, proximasCitas: $proximasCitas, porCerrar: $porCerrar, porCerrarTotal: $porCerrarTotal, misCitasHoy: $misCitasHoy, ingresos: $ingresos, porCobrar: $porCobrar, reservasPorCanal30d: $reservasPorCanal30d, alertas: $alertas)';
 }
 
 
@@ -342,7 +362,7 @@ abstract mixin class _$DashboardResumenCopyWith<$Res> implements $DashboardResum
   factory _$DashboardResumenCopyWith(_DashboardResumen value, $Res Function(_DashboardResumen) _then) = __$DashboardResumenCopyWithImpl;
 @override @useResult
 $Res call({
- String fecha, String alcance, CitasHoyResumen citasHoy, OcupacionResumen ocupacion, NoShowResumen noShow30d, List<Cita> proximasCitas, IngresosResumen? ingresos, double? porCobrar, ReservasCanalResumen? reservasPorCanal30d, AlertasResumen? alertas
+ String fecha, String alcance, CitasHoyResumen citasHoy, OcupacionResumen ocupacion, NoShowResumen noShow30d, List<Cita> proximasCitas, List<Cita> porCerrar, int porCerrarTotal, List<Cita>? misCitasHoy, IngresosResumen? ingresos, double? porCobrar, ReservasCanalResumen? reservasPorCanal30d, AlertasResumen? alertas
 });
 
 
@@ -359,7 +379,7 @@ class __$DashboardResumenCopyWithImpl<$Res>
 
 /// Create a copy of DashboardResumen
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fecha = null,Object? alcance = null,Object? citasHoy = null,Object? ocupacion = null,Object? noShow30d = null,Object? proximasCitas = null,Object? ingresos = freezed,Object? porCobrar = freezed,Object? reservasPorCanal30d = freezed,Object? alertas = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fecha = null,Object? alcance = null,Object? citasHoy = null,Object? ocupacion = null,Object? noShow30d = null,Object? proximasCitas = null,Object? porCerrar = null,Object? porCerrarTotal = null,Object? misCitasHoy = freezed,Object? ingresos = freezed,Object? porCobrar = freezed,Object? reservasPorCanal30d = freezed,Object? alertas = freezed,}) {
   return _then(_DashboardResumen(
 fecha: null == fecha ? _self.fecha : fecha // ignore: cast_nullable_to_non_nullable
 as String,alcance: null == alcance ? _self.alcance : alcance // ignore: cast_nullable_to_non_nullable
@@ -367,7 +387,10 @@ as String,citasHoy: null == citasHoy ? _self.citasHoy : citasHoy // ignore: cast
 as CitasHoyResumen,ocupacion: null == ocupacion ? _self.ocupacion : ocupacion // ignore: cast_nullable_to_non_nullable
 as OcupacionResumen,noShow30d: null == noShow30d ? _self.noShow30d : noShow30d // ignore: cast_nullable_to_non_nullable
 as NoShowResumen,proximasCitas: null == proximasCitas ? _self._proximasCitas : proximasCitas // ignore: cast_nullable_to_non_nullable
-as List<Cita>,ingresos: freezed == ingresos ? _self.ingresos : ingresos // ignore: cast_nullable_to_non_nullable
+as List<Cita>,porCerrar: null == porCerrar ? _self._porCerrar : porCerrar // ignore: cast_nullable_to_non_nullable
+as List<Cita>,porCerrarTotal: null == porCerrarTotal ? _self.porCerrarTotal : porCerrarTotal // ignore: cast_nullable_to_non_nullable
+as int,misCitasHoy: freezed == misCitasHoy ? _self._misCitasHoy : misCitasHoy // ignore: cast_nullable_to_non_nullable
+as List<Cita>?,ingresos: freezed == ingresos ? _self.ingresos : ingresos // ignore: cast_nullable_to_non_nullable
 as IngresosResumen?,porCobrar: freezed == porCobrar ? _self.porCobrar : porCobrar // ignore: cast_nullable_to_non_nullable
 as double?,reservasPorCanal30d: freezed == reservasPorCanal30d ? _self.reservasPorCanal30d : reservasPorCanal30d // ignore: cast_nullable_to_non_nullable
 as ReservasCanalResumen?,alertas: freezed == alertas ? _self.alertas : alertas // ignore: cast_nullable_to_non_nullable

@@ -71,6 +71,11 @@ _Orden _$OrdenFromJson(Map<String, dynamic> json) => _Orden(
   pagado: (json['pagado'] as num).toDouble(),
   saldo: (json['saldo'] as num).toDouble(),
   pacienteId: (json['pacienteId'] as num?)?.toInt(),
+  pacienteNombre: json['pacienteNombre'] as String?,
+  pacienteCodigo: json['pacienteCodigo'] as String?,
+  citaInicio: json['citaInicio'] as String?,
+  codigoReserva: json['codigoReserva'] as String?,
+  creadaAt: json['creadaAt'] as String?,
   detalles:
       (json['detalles'] as List<dynamic>?)
           ?.map((e) => OrdenDetalleItem.fromJson(e as Map<String, dynamic>))
@@ -91,6 +96,11 @@ Map<String, dynamic> _$OrdenToJson(_Orden instance) => <String, dynamic>{
   'pagado': instance.pagado,
   'saldo': instance.saldo,
   'pacienteId': instance.pacienteId,
+  'pacienteNombre': instance.pacienteNombre,
+  'pacienteCodigo': instance.pacienteCodigo,
+  'citaInicio': instance.citaInicio,
+  'codigoReserva': instance.codigoReserva,
+  'creadaAt': instance.creadaAt,
   'detalles': instance.detalles,
   'pagos': instance.pagos,
 };

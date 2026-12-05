@@ -37,7 +37,7 @@
         </tr></thead>
         <tbody>
         @forelse ($t['filas'] as $f)
-            <tr>@foreach ($f as $i => $v)<td class="{{ $i > 0 && is_numeric($v) ? 'num' : '' }}">{{ is_float($v) ? number_format($v, 1) : $v }}</td>@endforeach</tr>
+            <tr>@foreach ($f as $i => $v)<td class="{{ $i > 0 && ($t['formatos'][$i] ?? 'texto') !== 'texto' ? 'num' : '' }}">{{ $v }}</td>@endforeach</tr>
         @empty
             <tr><td colspan="{{ count($t['columnas']) }}" class="muted">Sin datos en el rango.</td></tr>
         @endforelse

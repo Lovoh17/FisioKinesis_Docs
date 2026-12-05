@@ -11,6 +11,7 @@ import '../../../core/widgets/loading_view.dart';
 import '../../catalogos/data/catalogos_repository.dart';
 import '../../citas/data/citas_repository.dart';
 import '../../citas/domain/cita.dart';
+import '../../../core/utils/etiquetas.dart';
 import '../data/atencion_repository.dart';
 
 /// P08 · Atención de sesión y nota de evolución clínica (Fisioterapeuta).
@@ -140,7 +141,7 @@ class _AtencionPageState extends ConsumerState<AtencionPage> {
             children: [
               Card(
                 child: ListTile(
-                  title: Text('${cita.servicio} · ${cita.modalidad}'),
+                  title: Text('${cita.servicio} · ${Etiquetas.modalidad(cita.modalidad)}'),
                   subtitle: Text('Estado actual: ${estado.etiqueta}'),
                   trailing: estado != EstadoCita.enCurso && estado.puedeIniciar
                       ? FilledButton.icon(

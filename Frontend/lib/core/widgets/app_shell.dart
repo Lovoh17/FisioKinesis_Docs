@@ -88,7 +88,7 @@ class AppShell extends ConsumerWidget {
       ),
       if (u.esPersonalClinica)
         const _NavItem(
-          ruta: '/pagos',
+          ruta: '/caja',
           etiqueta: 'Caja',
           icono: Icons.point_of_sale_outlined,
           iconoActivo: Icons.point_of_sale,
@@ -157,7 +157,7 @@ class AppShell extends ConsumerWidget {
     const nombres = {
       'ADMIN': 'Administración',
       'RECEPCION': 'Recepción',
-      'FISIOTERAPEUTA': 'Fisioterapia',
+      'FISIOTERAPEUTA': 'Fisioterapeuta',
       'PACIENTE': 'Paciente',
     };
     return u.roles.map((r) => nombres[r] ?? r).join(' · ');
@@ -498,11 +498,15 @@ class _UsuarioTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tt.labelLarge,
                 ),
-                Text(
-                  rolesTexto,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.bodySmall,
+                // QA AD-09: roles completos en dos líneas, con tooltip por si acaso
+                Tooltip(
+                  message: rolesTexto,
+                  child: Text(
+                    rolesTexto,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodySmall,
+                  ),
                 ),
               ],
             ),

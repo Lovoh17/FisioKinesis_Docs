@@ -38,7 +38,7 @@ String? redirectPorRol({
   }
 
   // Caja y nueva cita solo ADMIN / RECEPCION
-  if ((location.startsWith('/pagos') || location.startsWith('/citas/nueva') || location.startsWith('/reportes')) &&
+  if ((location.startsWith('/pagos') || location.startsWith('/caja') || location.startsWith('/citas/nueva') || location.startsWith('/reportes')) &&
       !usuario.esPersonalClinica) {
     return usuario.rutaInicial;
   }

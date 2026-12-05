@@ -73,11 +73,12 @@ class PersonalRepository {
     required int fisioId,
     required double monto,
     required String vigenteDesde,
+    bool confirmar = false,
   }) {
     return guardApi(() async {
       await _dio.post<Map<String, dynamic>>(
         '/fisioterapeutas/$fisioId/tarifas-eleccion',
-        data: {'monto': monto, 'vigenteDesde': vigenteDesde},
+        data: {'monto': monto, 'vigenteDesde': vigenteDesde, 'confirmar': confirmar},
       );
     });
   }

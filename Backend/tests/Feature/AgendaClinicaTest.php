@@ -103,7 +103,7 @@ class AgendaClinicaTest extends TestCase
     public function test_cita_en_dia_libre_o_feriado_se_rechaza(): void
     {
         $this->como('recepcion');
-        $this->crearCita(['inicio' => $this->local('2026-12-17 09:00')])   // jueves: Ana no trabaja
+        $this->crearCita(['inicio' => $this->local('2026-12-17 14:00')])   // jueves por la tarde: Ana solo trabaja de 07:00 a 12:00
             ->assertStatus(422)->assertJsonPath('error.code', 'FUERA_DE_HORARIO');
         $this->crearCita(['inicio' => $this->local('2026-12-25 09:00')])
             ->assertStatus(422)->assertJsonPath('error.code', 'FERIADO');

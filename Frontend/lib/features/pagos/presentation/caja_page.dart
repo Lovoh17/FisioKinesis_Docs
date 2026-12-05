@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/utils/descargas.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/fecha_utils.dart';
 import '../../../core/utils/formato_utils.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
@@ -22,6 +23,16 @@ class CajaPage extends ConsumerStatefulWidget {
 
 class _CajaPageState extends ConsumerState<CajaPage> {
   bool _soloConSaldo = true;
+  String _q = '';
+  final _buscarCtrl = TextEditingController();
+
+  FiltroOrdenes get _filtro => (conSaldo: _soloConSaldo, q: _q);
+
+  @override
+  void dispose() {
+    _buscarCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _cobrar(Orden orden) async {
     final cat = await ref.read(catalogosProvider.future);
@@ -37,12 +48,14 @@ class _CajaPageState extends ConsumerState<CajaPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text('Cobrar orden ${orden.numero}'),
+          title: Text('Cobrar a ${orden.pacienteNombre ?? 'paciente'}'),
           content: SizedBox(
             width: 380,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Text('Orden ${orden.numero}${orden.citaInicio != null ? ' · cita del ${_fechaCita(orden)}' : ''}'),
+                const SizedBox(height: 6),
                 Text(
                   'Saldo pendiente: ${FormatoUtils.quetzales(orden.saldo)}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -99,7 +112,7 @@ class _CajaPageState extends ConsumerState<CajaPage> {
               monto: monto,
               referencia: refCtrl.text.trim(),
             );
-        ref.invalidate(ordenesProvider(_soloConSaldo));
+        ref.invalidate(ordenesProvider(_filtro));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Pago registrado correctamente')),
@@ -116,7 +129,7 @@ class _CajaPageState extends ConsumerState<CajaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ordenesAsync = ref.watch(ordenesProvider(_soloConSaldo));
+    final ordenesAsync = ref.watch(ordenesProvider(_filtro));
 
     return Column(
       children: [
@@ -135,10 +148,34 @@ class _CajaPageState extends ConsumerState<CajaPage> {
                   onSelectionChanged: (s) =>
                       setState(() => _soloConSaldo = s.first),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _buscarCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar por paciente, expediente u orden',
+                      prefixIcon: const Icon(Icons.search),
+                      isDense: true,
+                      suffixIcon: _q.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Limpiar',
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() {
+                                _buscarCtrl.clear();
+                                _q = '';
+                              }),
+                            ),
+                    ),
+                    onSubmitted: (v) => setState(() => _q = v.trim()),
+                    onChanged: (v) {
+                      if (v.trim().isEmpty && _q.isNotEmpty) setState(() => _q = '');
+                    },
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Actualizar',
-                  onPressed: () => ref.invalidate(ordenesProvider(_soloConSaldo)),
+                  onPressed: () => ref.invalidate(ordenesProvider(_filtro)),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -151,7 +188,7 @@ class _CajaPageState extends ConsumerState<CajaPage> {
             loading: () => const LoadingView(),
             error: (e, _) => ErrorView(
               error: e,
-              onRetry: () => ref.invalidate(ordenesProvider(_soloConSaldo)),
+              onRetry: () => ref.invalidate(ordenesProvider(_filtro)),
             ),
             data: (ordenes) {
               if (ordenes.isEmpty) {
@@ -176,19 +213,31 @@ class _CajaPageState extends ConsumerState<CajaPage> {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                o.numero,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      o.pacienteNombre ?? 'Sin paciente',
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      [
+                                        if (o.pacienteCodigo != null) o.pacienteCodigo!,
+                                        o.numero,
+                                        if (o.citaInicio != null) 'Cita: ${_fechaCita(o)}',
+                                      ].join(' · '),
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Chip(
                                 visualDensity: VisualDensity.compact,
-                                label: Text(o.estado),
+                                label: Text(_estadoOrden(o)),
                               ),
-                              const Spacer(),
                               IconButton(
                                 tooltip: 'Comprobante (PDF)',
                                 onPressed: () => abrirDescarga(context, ref.read(dioProvider), '/comprobantes/${o.id}'),
@@ -225,3 +274,16 @@ class _CajaPageState extends ConsumerState<CajaPage> {
     );
   }
 }
+
+String _fechaCita(Orden o) {
+  final d = FechaUtils.parseUtc(o.citaInicio);
+  return d == null ? '' : FechaUtils.formatFechaHora(d);
+}
+
+String _estadoOrden(Orden o) => switch (o.estado) {
+      'ANULADA' => 'Anulada',
+      'EXPIRADA' => 'Expirada',
+      _ when o.saldo <= 0.004 => 'Pagada',
+      _ when o.pagado > 0 => 'Pago parcial',
+      _ => 'Pendiente de cobro',
+    };

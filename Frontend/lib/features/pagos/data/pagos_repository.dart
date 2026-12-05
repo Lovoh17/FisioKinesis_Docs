@@ -8,9 +8,12 @@ final pagosRepositoryProvider = Provider<PagosRepository>((ref) {
   return PagosRepository(ref.watch(dioProvider));
 });
 
+/// Filtro de Caja: solo con saldo + texto de búsqueda (paciente, expediente u orden).
+typedef FiltroOrdenes = ({bool conSaldo, String q});
+
 final ordenesProvider =
-    FutureProvider.family<List<Orden>, bool>((ref, soloConSaldo) {
-  return ref.watch(pagosRepositoryProvider).listar(conSaldo: soloConSaldo);
+    FutureProvider.autoDispose.family<List<Orden>, FiltroOrdenes>((ref, f) {
+  return ref.watch(pagosRepositoryProvider).listar(conSaldo: f.conSaldo, q: f.q);
 });
 
 class PagosRepository {
@@ -22,6 +25,7 @@ class PagosRepository {
     int? pacienteId,
     String? estado,
     bool conSaldo = false,
+    String q = '',
   }) {
     return guardApi(() async {
       final res = await _dio.get<Map<String, dynamic>>(
@@ -30,6 +34,7 @@ class PagosRepository {
           'pacienteId': ?pacienteId,
           'estado': ?estado,
           if (conSaldo) 'conSaldo': true,
+          if (q.trim().isNotEmpty) 'q': q.trim(),
         },
       );
       final list = res.data!['data'] as List<dynamic>;

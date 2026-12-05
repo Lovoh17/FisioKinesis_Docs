@@ -82,8 +82,19 @@ final class Presentador
     {
         $s = DB::table('v_orden_saldo')->where('orden_id', $id)->first();
 
+        $pac = $s->paciente_id ? DB::table('pacientes as pa')->join('personas as pe', 'pe.id', '=', 'pa.persona_id')
+            ->where('pa.id', $s->paciente_id)->first(['pa.codigo_expediente', 'pe.nombres', 'pe.apellidos']) : null;
+        // fecha de la cita de la orden, para saber a quién y por qué se cobra (QA F-01)
+        $cita = DB::table('orden_detalles as d')->join('citas as c', 'c.id', '=', 'd.cita_id')
+            ->where('d.orden_id', $id)->orderBy('c.inicio')->first(['c.inicio', 'c.codigo_reserva']);
+
         return self::saldo($s) + [
             'pacienteId' => $s->paciente_id,
+            'pacienteNombre' => $pac ? trim($pac->nombres.' '.$pac->apellidos) : null,
+            'pacienteCodigo' => $pac?->codigo_expediente,
+            'citaInicio' => $cita ? Tiempo::iso($cita->inicio) : null,
+            'codigoReserva' => $cita?->codigo_reserva,
+            'creadaAt' => Tiempo::iso(DB::table('ordenes')->where('id', $id)->value('created_at')),
             'detalles' => DB::table('orden_detalles')->where('orden_id', $id)->orderBy('id')->get()->map(fn ($d) => [
                 'id' => $d->id, 'concepto' => $d->concepto, 'citaId' => $d->cita_id, 'descripcion' => $d->descripcion,
                 'cantidad' => (int) $d->cantidad, 'precioUnitario' => round((float) $d->precio_unitario, 2),

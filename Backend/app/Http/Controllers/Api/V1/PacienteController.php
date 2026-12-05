@@ -41,7 +41,10 @@ class PacienteController extends Controller
             })
             // un fisio solo ve a sus pacientes (RF-55)
             ->when(! $u->esPersonalClinica(), fn ($w) => $w->whereIn('pa.id', $this->pacientesDelFisio($u)))
-            ->distinct()->orderBy('pe.apellidos')->limit(50)->pluck('pa.id');
+            ->distinct()
+            // orden alfabético sin tildes: Méndez antes que Morales (QA F-03)
+            ->orderByRaw(Sql::isSqlite() ? 'sin_acentos(pe.apellidos), sin_acentos(pe.nombres)' : 'pe.apellidos, pe.nombres')
+            ->limit(50)->pluck('pa.id');
 
         return response()->json(['data' => $ids->map(fn ($id) => Presentador::paciente($id))]);
     }

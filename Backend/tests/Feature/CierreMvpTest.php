@@ -89,7 +89,7 @@ class CierreMvpTest extends TestCase
 
         $r->assertJsonPath('titulo', 'Ocupación de la agenda')->assertJsonCount(2, 'tablas');
         $ana = collect($r->json('tablas.0.filas'))->first(fn ($f) => str_contains($f[0], 'Ana'));
-        $this->assertSame([1, 9, 1, 11.1], [$ana[1], (int) $ana[2], (int) $ana[3], $ana[4]]);   // 9 h laborales, 1 h reservada
+        $this->assertSame(['1', '9.00 h', '1.00 h', '11.1 %'], [$ana[1], $ana[2], $ana[3], $ana[4]]);   // 9 h laborales, 1 h reservada (texto ya formateado)
     }
 
     public function test_reporte_de_inasistencias_con_motivos(): void
@@ -101,7 +101,7 @@ class CierreMvpTest extends TestCase
 
         $r = $this->getJson('/api/v1/reportes/inasistencias?desde=2026-12-01&hasta=2026-12-31')->assertOk();
         $this->assertSame('Canceladas', $r->json('resumen.1.etiqueta') === 'No asistieron' ? $r->json('resumen.2.etiqueta') : null);
-        $this->assertSame(['Enfermedad o malestar', 'Paciente', 1], $r->json('tablas.1.filas.0'));
+        $this->assertSame(['Enfermedad o malestar', 'Paciente', '1'], $r->json('tablas.1.filas.0'));
     }
 
     public function test_ingresos_solo_para_admin_y_exportacion_firmada(): void

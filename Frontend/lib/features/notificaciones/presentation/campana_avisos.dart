@@ -129,11 +129,16 @@ class _CampanaAvisosState extends ConsumerState<CampanaAvisos> {
                                     Text(a.titulo, style: tt.labelLarge),
                                     const SizedBox(height: 2),
                                     Text(a.mensaje, style: tt.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
-                                    if (a.fecha != null) ...[
-                                      const SizedBox(height: 4),
-                                      Text(FechaUtils.formatFechaHora(FechaUtils.parseUtc(a.fecha)!),
-                                          style: tt.labelSmall?.copyWith(color: Marca.grisClaro)),
-                                    ],
+                                    const SizedBox(height: 4),
+                                    Row(children: [
+                                      if (a.fecha != null)
+                                        Text(FechaUtils.formatFechaHora(FechaUtils.parseUtc(a.fecha)!),
+                                            style: tt.labelSmall?.copyWith(color: Marca.grisClaro)),
+                                      const Spacer(),
+                                      // QA D-04: cada aviso lleva a su cita
+                                      if (a.citaId != null)
+                                        Text('Ver cita →', style: tt.labelSmall?.copyWith(color: Marca.azul, fontWeight: FontWeight.w600)),
+                                    ]),
                                   ],
                                 ),
                               ),

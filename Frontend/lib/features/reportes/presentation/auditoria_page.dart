@@ -6,18 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/fecha_utils.dart';
+import '../../../core/utils/rango_fechas.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
 
-typedef _Filtro = ({String? entidad, String? accion, int pagina});
+typedef _Filtro = ({String? entidad, String? accion, int? usuarioId, String? desde, String? hasta, int pagina});
 
 final _auditoriaProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, _Filtro>((ref, f) {
   return guardApi(() async {
     final res = await ref.watch(dioProvider).get<Map<String, dynamic>>('/auditoria', queryParameters: {
       'entidad': ?f.entidad,
       'accion': ?f.accion,
+      'usuarioId': ?f.usuarioId,
+      'desde': ?f.desde,
+      'hasta': ?f.hasta,
       'pagina': f.pagina,
     });
     return res.data!;
@@ -35,7 +39,23 @@ class AuditoriaPage extends ConsumerStatefulWidget {
 class _AuditoriaPageState extends ConsumerState<AuditoriaPage> {
   String? _entidad;
   String? _accion;
+  int? _usuarioId;
+  DateTimeRange? _rango;
   int _pagina = 1;
+
+  static String _dmy(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  Future<void> _elegirRango() async {
+    final hoy = FechaUtils.ahoraGuatemala();
+    final d = DateTime(hoy.year, hoy.month, hoy.day);
+    final r = await elegirRangoFechas(context, inicial: _rango ?? DateTimeRange(start: d.subtract(const Duration(days: 6)), end: d));
+    if (r != null) {
+      setState(() {
+        _rango = r;
+        _pagina = 1;
+      });
+    }
+  }
 
   static const _acciones = {
     'CREATE': ('Creó', Icons.add_circle_outline, Marca.exito),
@@ -49,7 +69,14 @@ class _AuditoriaPageState extends ConsumerState<AuditoriaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final f = (entidad: _entidad, accion: _accion, pagina: _pagina);
+    final f = (
+      entidad: _entidad,
+      accion: _accion,
+      usuarioId: _usuarioId,
+      desde: _rango == null ? null : FechaUtils.formatYmd(_rango!.start),
+      hasta: _rango == null ? null : FechaUtils.formatYmd(_rango!.end),
+      pagina: _pagina,
+    );
     final async = ref.watch(_auditoriaProvider(f));
     final tt = Theme.of(context).textTheme;
 
@@ -65,8 +92,8 @@ class _AuditoriaPageState extends ConsumerState<AuditoriaPage> {
               decoration: const InputDecoration(labelText: 'Registro'),
               items: [
                 const DropdownMenuItem(value: null, child: Text('Todos')),
-                for (final e in ((async.value?['entidades'] as List?) ?? const []).cast<String>())
-                  DropdownMenuItem(value: e, child: Text(e[0].toUpperCase() + e.substring(1))),
+                for (final e in ((async.value?['entidades'] as List?) ?? const []).cast<Map<String, dynamic>>())
+                  DropdownMenuItem(value: e['valor'] as String, child: Text(e['nombre'] as String)),
               ],
               onChanged: (v) => setState(() {
                 _entidad = v;
@@ -89,6 +116,39 @@ class _AuditoriaPageState extends ConsumerState<AuditoriaPage> {
               }),
             ),
           ),
+          SizedBox(
+            width: 240,
+            child: DropdownButtonFormField<int?>(
+              initialValue: _usuarioId,
+              decoration: const InputDecoration(labelText: 'Usuario'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Todos')),
+                for (final u in ((async.value?['usuarios'] as List?) ?? const []).cast<Map<String, dynamic>>())
+                  DropdownMenuItem(value: (u['id'] as num).toInt(), child: Text(u['nombre'] as String, overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => setState(() {
+                _usuarioId = v;
+                _pagina = 1;
+              }),
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: _elegirRango,
+            icon: const Icon(Icons.date_range_outlined, size: 18),
+            label: Text(_rango == null ? 'Cualquier fecha' : '${_dmy(_rango!.start)} – ${_dmy(_rango!.end)}'),
+          ),
+          if (_rango != null || _usuarioId != null || _entidad != null || _accion != null)
+            TextButton.icon(
+              onPressed: () => setState(() {
+                _rango = null;
+                _usuarioId = null;
+                _entidad = null;
+                _accion = null;
+                _pagina = 1;
+              }),
+              icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+              label: const Text('Quitar filtros'),
+            ),
         ]),
         const SizedBox(height: 16),
         async.when(
@@ -108,7 +168,7 @@ class _AuditoriaPageState extends ConsumerState<AuditoriaPage> {
                     ExpansionTile(
                       tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                       leading: Icon(_acciones[a['accion']]?.$2 ?? Icons.info_outline, color: _acciones[a['accion']]?.$3 ?? Marca.gris, size: 20),
-                      title: Text('${a['usuario']} · ${_acciones[a['accion']]?.$1 ?? a['accion']} ${a['entidad']}${a['entidadId'] != null ? ' #${a['entidadId']}' : ''}',
+                      title: Text('${a['usuario']} · ${_acciones[a['accion']]?.$1 ?? a['accion']} ${(a['entidadNombre'] ?? a['entidad']).toString().toLowerCase()}${a['registro'] != null ? ': ${a['registro']}' : (a['entidadId'] != null ? ' #${a['entidadId']}' : '')}',
                           style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                       subtitle: Text('${FechaUtils.formatFechaHora(FechaUtils.parseUtc(a['fecha'] as String)!)}${a['ip'] != null ? ' · IP ${a['ip']}' : ''}',
                           style: tt.bodySmall),
